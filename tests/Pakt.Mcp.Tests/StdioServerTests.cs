@@ -188,7 +188,7 @@ public class StdioServerTests(ServerProcess server) : IClassFixture<ServerProces
 
         var text = Assert.IsType<TextContentBlock>(Assert.Single(result.Messages).Content).Text;
         Assert.Contains("Sipariş geçmişim: /data/orders.csv", text, StringComparison.Ordinal);
-        Assert.Contains("stoklamam gereken 3 kutu boyunu", text, StringComparison.Ordinal);
+        Assert.Contains("stokta tutmam gereken 3 farklı kutu ölçüsünü", text, StringComparison.Ordinal);
     }
 
     private static string Text(CallToolResult result) =>
