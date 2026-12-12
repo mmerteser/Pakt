@@ -5,7 +5,7 @@
   </div>
 
   @if (rows().length) {
-    <ul class="rows" data-testid="boxes" role="radiogroup" [attr.aria-label]="t.usual">
+    <ul class="rows" data-testid="boxes">
       @for (row of rows(); track row.box.key; let i = $index) {
         <li class="row box" [attr.data-key]="row.box.key">
           <div class="field name">

@@ -24,7 +24,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--surface);
+  /* No fill of its own: a second tint on top of the panel would push the small labels below AA contrast. */
 }
 
 .field {
