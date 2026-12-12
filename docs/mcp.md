@@ -141,8 +141,8 @@ eklenir. Dış ölçü varsayılan 5 mm duvarla hesaplanır; gerçek karton kal�
 Aynı girdi her zaman aynı planı verir: adaylar sırayla denenir, eşitlikte önceki kalır, motor deterministiktir.
 
 **Ölçüm** (gerçek motor, Release, 4 çekirdekli bulut makinesi; `RealEngineTests`): 1000 rastgele sipariş ve 30 üretilmiş aday,
-k = 4. 30 000 çiftin 12 780'i motor çağrılmadan elendi, 17 220 paketleme çağrısı kaldı. Seri 690–753 ms, 4 iş parçacığıyla
-153–174 ms (üç koşu); iki ayarda plan aynı. Örnek konuşmadaki 120 siparişlik geçmişte 3 960 çiftten 1 144'ü motora gitti.
+k = 4. 30 000 çiftin 12 780'i motor çağrılmadan elendi, 17 220 paketleme çağrısı kaldı. Seri 616–670 ms, 4 iş parçacığıyla
+124–142 ms (üç koşu); iki ayarda plan aynı. Örnek konuşmadaki 120 siparişlik geçmişte 3 960 çiftten 1 144'ü motora gitti.
 Ayrıntı: `docs/gunluk.md`.
 
 ## Sınırlar
@@ -371,7 +371,7 @@ Elle sağlama: K1 dış 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; 
   "candidates": 30,
   "candidateSource": "generated",
   "recommended": {
-    "totalChargeableWeight": 782,
+    "totalChargeableWeight": 786,
     "ordersThatFit": 120,
     "unfitOrderIds": [],
     "boxes": [
@@ -387,7 +387,7 @@ Elle sağlama: K1 dış 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; 
         "inner": "200×160×280 mm",
         "outer": "210×170×290 mm",
         "orders": 55,
-        "chargeableWeight": 252
+        "chargeableWeight": 256
       },
       {
         "boxId": "260x200x400",
@@ -399,7 +399,7 @@ Elle sağlama: K1 dış 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; 
     ]
   },
   "current": {
-    "totalChargeableWeight": 1260,
+    "totalChargeableWeight": 1267,
     "ordersThatFit": 120,
     "unfitOrderIds": [],
     "boxes": [
@@ -415,7 +415,7 @@ Elle sağlama: K1 dış 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; 
         "inner": "350×250×200 mm",
         "outer": "360×260×210 mm",
         "orders": 18,
-        "chargeableWeight": 147
+        "chargeableWeight": 154
       },
       {
         "boxId": "K3",
@@ -428,10 +428,10 @@ Elle sağlama: K1 dış 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; 
   },
   "savings": {
     "comparableOrders": 120,
-    "currentChargeableWeight": 1260,
-    "recommendedChargeableWeight": 782,
-    "saved": 478,
-    "savedPercent": 37.9
+    "currentChargeableWeight": 1267,
+    "recommendedChargeableWeight": 786,
+    "saved": 481,
+    "savedPercent": 38.0
   },
   "ordersByBox": {
     "120x120x300": [

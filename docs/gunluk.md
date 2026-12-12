@@ -120,3 +120,14 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   biriminden sonrakiler yeniden denenmez.
 - `Packer` durumsuzdur (yalnız salt okunur ışın genişliği); her doldurma kendi nesnesini kurar. Tek bir örneği 32 paralel
   çağrıyla paylaşan test aynı sonucu doğrular. Test sayısı 47.
+
+## 2026-12-12 · Pakt MCP · motorun son hâliyle
+
+- Dal, #1'in son head'i `b6f108b` üzerine yeniden rebase edildi. `Pakt.slnx`'te bütün proje satırları (Engine.Wasm dahil, #1'deki
+  sırasıyla) korundu; bu günlükte bölümler commit saatine göre sıralandı.
+- Motor yerleşim kuralını değiştirdiği için ("üstü en alçakta kalan yer") örnek konuşmadaki planlama çıktısı yeniden kaydedildi:
+  önerilen kümenin toplamı 782'den 786'ya, mevcut düzeninki 1260'tan 1267'ye çıktı; tasarruf 481 (%38,0). Diğer çağrıların çıktısı
+  değişmedi. Planlama bu koşuda 56 ms.
+- 1000 × 30 ölçümü yeniden (aynı yöntem, üç ayrı süreç): seri 670, 616, 663 ms; 4 iş parçacığıyla 128, 142, 124 ms; 17 220 çağrı,
+  plan iki ayarda aynı (toplam 14 491).
+- Testler: motor 47, planlayıcı 41, MCP 41; hepsi yeşil.
