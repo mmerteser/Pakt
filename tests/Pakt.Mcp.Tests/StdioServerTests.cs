@@ -121,6 +121,48 @@ public class StdioServerTests(ServerProcess server) : IClassFixture<ServerProces
     }
 
     [Fact]
+    public async Task Pack_order_runs_the_engine_and_returns_the_cheapest_box()
+    {
+        // 190 × 190 × 90 fits the 200 × 200 × 100 box (desi 2) and the 200³ cube (desi 3).
+        var result = await Client.CallToolAsync(
+            "pack_order",
+            new Dictionary<string, object?>
+            {
+                ["items"] = new[] { new { lengthMm = 190, widthMm = 190, heightMm = 90, weightG = 100 } },
+                ["boxes"] = new object[]
+                {
+                    new { id = "cube", innerLengthMm = 200, innerWidthMm = 200, innerHeightMm = 200, outerLengthMm = 200, outerWidthMm = 200, outerHeightMm = 200 },
+                    new { id = "flat", innerLengthMm = 200, innerWidthMm = 200, innerHeightMm = 100, outerLengthMm = 200, outerWidthMm = 200, outerHeightMm = 100 },
+                },
+            });
+
+        Assert.NotEqual(true, result.IsError);
+        var content = JsonSerializer.SerializeToElement(result.StructuredContent);
+        Assert.Equal(2m, content.GetProperty("totalChargeableWeight").GetDecimal());
+        Assert.Equal("flat", content.GetProperty("boxes")[0].GetProperty("boxId").GetString());
+    }
+
+    [Fact]
+    public async Task Recommend_box_set_reads_the_sample_history_file()
+    {
+        var result = await Client.CallToolAsync(
+            "recommend_box_set",
+            new Dictionary<string, object?>
+            {
+                ["boxCount"] = 3,
+                ["historyFile"] = Path.Combine(AppContext.BaseDirectory, "Data", "ornek-siparisler.csv"),
+            });
+
+        Assert.NotEqual(true, result.IsError);
+        var content = JsonSerializer.SerializeToElement(result.StructuredContent);
+        Assert.Equal(120, content.GetProperty("orders").GetInt32());
+        Assert.Equal("generated", content.GetProperty("candidateSource").GetString());
+        Assert.Equal(3, content.GetProperty("recommended").GetProperty("boxes").GetArrayLength());
+        Assert.Equal(120, content.GetProperty("ordersByBox").EnumerateObject().Sum(p => p.Value.GetArrayLength())
+            + content.GetProperty("recommended").GetProperty("unfitOrderIds").GetArrayLength());
+    }
+
+    [Fact]
     public async Task Sample_boxes_resource_is_labelled_and_matches_the_box_input_shape()
     {
         var resource = Assert.Single(await Client.ListResourcesAsync());
