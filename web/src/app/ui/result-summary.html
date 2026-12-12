@@ -1,0 +1,77 @@
+<section class="panel summary" aria-labelledby="result-heading" aria-busy="{{ store.packing() }}">
+  <div class="top">
+    <h2 id="result-heading">{{ t.heading }}</h2>
+    <p class="label status" aria-live="polite">
+      @switch (engine.status()) {
+        @case ('loading') { {{ te.loading }} }
+        @case ('failed') { <span class="error">{{ te.failed }}</span> }
+        @default {
+          @if (store.packing()) { {{ te.packing }} }
+          @else if (engine.lastMs() !== null) { {{ te.took(n(engine.lastMs()!)) }} }
+        }
+      }
+    </p>
+  </div>
+
+  @if (store.error(); as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  } @else if (empty(); as message) {
+    <p class="hint">{{ message }}</p>
+  } @else if (result(); as r) {
+    @if (r.boxes.length) {
+      <div class="headline">
+        <p class="boxes" data-testid="recommended">{{ headline() }}</p>
+        <p class="total">
+          <span class="value mono" data-testid="total">{{ n(r.totalChargeableWeight) }}</span>
+          <span class="unit">{{ t.unit }}</span>
+        </p>
+        <p class="hint">{{ t.chargeable }} · {{ t.chargeableHint }} · {{ t.fill }} %{{ pct(fill()) }}</p>
+      </div>
+
+      @for (s of sentences(); track s) {
+        <p class="saving" data-testid="saving">{{ s }}</p>
+      }
+
+      <div class="table-wrap">
+        <table class="cards">
+          <thead>
+            <tr>
+              <th scope="col">{{ tr.boxes.name }}</th>
+              <th scope="col" class="num">{{ t.desi }}</th>
+              <th scope="col" class="num">{{ t.kg }}</th>
+              <th scope="col" class="num">{{ tr.alternatives.total }}</th>
+              <th scope="col" class="num">{{ t.fill }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.index) {
+              <tr>
+                <th scope="row">{{ row.index }}. {{ row.name }}</th>
+                <td class="num mono" [attr.data-label]="t.desi">{{ n(row.box.desi) }}</td>
+                <td class="num mono" [attr.data-label]="t.kg">{{ kg(row.box.grossWeightGrams) }}</td>
+                <td class="num mono strong" [attr.data-label]="tr.alternatives.total">{{ n(row.box.chargeableWeight) }}</td>
+                <td class="num mono" [attr.data-label]="t.fill">%{{ pct(row.box.fillRatio) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (unplaced().length) {
+      <div class="unplaced" role="status">
+        <h3>{{ t.unplacedHeading }}</h3>
+        <ul>
+          @for (u of unplaced(); track $index) {
+            <li><strong>{{ u.what }}</strong>: {{ u.why }}</li>
+          }
+        </ul>
+      </div>
+    }
+  }
+
+  <div class="share">
+    <button type="button" (click)="copyLink()" data-testid="copy-link">{{ t.copy }}</button>
+    <span class="hint" aria-live="polite">{{ copyMessage() }}</span>
+  </div>
+</section>

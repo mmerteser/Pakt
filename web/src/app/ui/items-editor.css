@@ -1,0 +1,55 @@
+.item {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name name remove'
+    'size size size'
+    'weight qty qty'
+    'upright upright upright';
+}
+
+.name {
+  grid-area: name;
+}
+.size {
+  grid-area: size;
+}
+.weight {
+  grid-area: weight;
+}
+.qty {
+  grid-area: qty;
+}
+.upright {
+  grid-area: upright;
+}
+.remove {
+  grid-area: remove;
+}
+
+@media (min-width: 560px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr) 6.5rem 4.5rem auto;
+    grid-template-areas:
+      'name name name remove'
+      'size weight qty upright';
+  }
+}
+
+.paste {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+
+.paste h3 {
+  font-size: 1rem;
+}
+
+textarea {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  resize: vertical;
+}

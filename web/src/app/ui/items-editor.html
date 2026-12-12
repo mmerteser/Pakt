@@ -1,0 +1,142 @@
+<section class="panel" aria-labelledby="items-heading">
+  <div class="head">
+    <h2 id="items-heading">{{ t.heading }}</h2>
+    <p class="hint">{{ t.hint }}</p>
+  </div>
+
+  @if (rows().length) {
+    <ul class="rows" data-testid="items">
+      @for (row of rows(); track row.item.key; let i = $index) {
+        <li class="row item" [attr.data-key]="row.item.key">
+          <div class="field name">
+            <span class="label" aria-hidden="true">{{ t.name }}</span>
+            <div class="name-line">
+              <span class="swatch" [style.background]="row.color" [style.color]="row.text" aria-hidden="true">{{
+                row.number
+              }}</span>
+              <input
+                type="text"
+                data-field="name"
+                maxlength="80"
+                [attr.aria-label]="t.name + ' ' + row.number"
+                [value]="row.item.name"
+                (input)="update(row.item.key, { name: $any($event.target).value })"
+              />
+            </div>
+          </div>
+
+          <div class="field size">
+            <span class="label" aria-hidden="true">{{ dimShort.join(' × ') }} (cm)</span>
+            <div class="dims">
+              @for (axis of [0, 1, 2]; track axis) {
+                <app-num
+                  [value]="row.item.size[axis]"
+                  [label]="(row.item.name || t.name) + ', ' + dims[axis] + ' (cm)'"
+                  [invalid]="row.problem === 'size'"
+                  [field]="'size' + axis"
+                  (valueChange)="setDim(row.item, axis, $event)"
+                />
+              }
+            </div>
+          </div>
+
+          <div class="field weight">
+            <span class="label" aria-hidden="true">{{ t.weight }} (kg)</span>
+            <app-num
+              [value]="row.item.weightKg"
+              [label]="(row.item.name || t.name) + ', ' + t.weight + ' (kg)'"
+              [invalid]="row.problem === 'weight'"
+              field="weight"
+              (valueChange)="update(row.item.key, { weightKg: $event ?? 0 })"
+            />
+          </div>
+
+          <div class="field qty">
+            <span class="label" aria-hidden="true">{{ t.quantity }}</span>
+            <app-num
+              [value]="row.item.quantity"
+              [integer]="true"
+              [label]="(row.item.name || t.name) + ', ' + t.quantity"
+              [invalid]="row.problem === 'quantity'"
+              field="quantity"
+              (valueChange)="update(row.item.key, { quantity: $event ?? 0 })"
+            />
+          </div>
+
+          <label class="check upright" [title]="t.uprightHint">
+            <input
+              type="checkbox"
+              [checked]="row.item.upright"
+              (change)="update(row.item.key, { upright: $any($event.target).checked })"
+            />
+            <span>{{ t.upright }}</span>
+          </label>
+
+          <button
+            type="button"
+            class="icon ghost remove"
+            [attr.aria-label]="t.remove(row.item.name)"
+            (click)="remove(row.item.key, i)"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+
+          @if (row.problem) {
+            <p class="problem" role="status">{{ problems[row.problem] }}</p>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">{{ t.empty }}</p>
+  }
+
+  <div class="actions">
+    <button type="button" data-action="add-item" (click)="add()">{{ t.add }}</button>
+    <button
+      type="button"
+      data-action="paste"
+      [attr.aria-expanded]="pasteOpen()"
+      aria-controls="paste-panel"
+      (click)="togglePaste()"
+    >
+      {{ t.paste }}
+    </button>
+  </div>
+
+  @if (pasteOpen()) {
+    <div class="paste" id="paste-panel">
+      <h3>{{ tc.heading }}</h3>
+      <p class="hint" id="paste-help">{{ tc.help }}</p>
+      <label class="field">
+        <span class="label">{{ tc.label }}</span>
+        <textarea
+          rows="5"
+          spellcheck="false"
+          aria-describedby="paste-help paste-status"
+          [placeholder]="tc.placeholder"
+          [value]="pasteText()"
+          (input)="pasteText.set($any($event.target).value)"
+          data-testid="paste-text"
+        ></textarea>
+      </label>
+      <p class="hint" id="paste-status" aria-live="polite">
+        @if (pasteText().trim()) {
+          {{ parsed().rows.length ? tc.read(parsed().rows.length) : tc.nothing }}
+          @if (parsed().skipped.length) {
+            {{ tc.skipped(parsed().skipped.join(', ')) }}
+          }
+        }
+      </p>
+      <div class="actions">
+        <button type="button" class="primary" [disabled]="!parsed().rows.length" (click)="applyPaste('replace')">
+          {{ tc.replace }}
+        </button>
+        <button type="button" [disabled]="!parsed().rows.length" (click)="applyPaste('append')">
+          {{ tc.append }}
+        </button>
+        <button type="button" class="ghost" (click)="togglePaste()">{{ tc.cancel }}</button>
+      </div>
+    </div>
+  }
+</section>

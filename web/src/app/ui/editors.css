@@ -1,0 +1,113 @@
+/* Shared by the item and box editors. */
+:host {
+  display: block;
+}
+
+.head {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.row {
+  display: grid;
+  gap: 8px 10px;
+  align-items: end;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  /* No fill of its own: a second tint on top of the panel would push the small labels below AA contrast. */
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  color: var(--heading);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.problem {
+  grid-column: 1 / -1;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.remove {
+  color: var(--label);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.remove:hover {
+  color: var(--danger);
+}
+
+.swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  flex: none;
+}
+
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.name-line input {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.tag {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  color: var(--label);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 7px;
+  flex: none;
+}
+
+.empty {
+  color: var(--label);
+  padding: 8px 0;
+}

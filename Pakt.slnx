@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Pakt.Engine/Pakt.Engine.csproj" />
+    <Project Path="src/Pakt.Engine.Wasm/Pakt.Engine.Wasm.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Pakt.Engine.Tests/Pakt.Engine.Tests.csproj" />

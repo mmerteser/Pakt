@@ -4,4 +4,7 @@
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pakt.Engine.Tests" />
+  </ItemGroup>
 </Project>

@@ -6,3 +6,72 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
 
 - Repo iskeleti: .NET 10 çözümü, merkezi paket sürümleri, motor sözleşmesi (`Contracts.cs`), desi hesabı ve 7 test.
 - WebAssembly denemesi: `[JSExport]` ile boş bir .NET projesi `dotnet publish` ile derlendi; Brotli ile yaklaşık 2 MB.
+
+## 2026-12-12 · Pakt · 1. kilometre taşı: motor
+
+- `Packer` (`IPacker`'ın gerçek uygulaması): tek kutu için extreme-point yerleştirme, çoklu kutu için genişliği 4 olan
+  ışın araması, her kutu tipi için ayrı bir "yalnız bu tip" çözümü. Öneri bunların en iyisi.
+- Sözleşme bozulmadan genişledi: `PackResult.Alternatives` (init özelliği, kurucu ve `Deconstruct` aynı kaldı),
+  `PackAlternative`, `RequestValidator`. Kararlar `docs/sozlesme.md`'de: brüt ağırlık sınırı daraya dahil, `Unit` 1'den
+  başlar, en az %60 taban desteği, 500 birim ve 20 kutu sınırı.
+- Testler: 38 (7 desi, 16 elle hesaplanmış vaka, 10 doğrulama, 4 özellik, 1 performans). Özellik testleri FsCheck ile
+  rastgele sipariş ve kutu setleri üretir (her koşuda 300'er örnek, bir kez 5000 örnekle de denendi) ve her sonuçta
+  çakışma, taşma, ağırlık sınırı, havada birim, birim korunumu, desi hesabı, belirlenimcilik ve "hiçbir tek kutu tipinden
+  kötü değil" koşullarını denetler.
+- Performans (bu konteyner, 4 çekirdek, .NET 10 Release, JIT): 50 birim, 8 satır, 10 kutu tipi senaryosu paket başına
+  15–20 ms. Tarayıcıdaki WebAssembly ölçümü 2. kilometre taşında.
+- Işın genişliği: aynı rastgele sipariş örneğinde genişlik 1, 4 ve 16 için toplam ücretlendirilen ağırlık 11765,
+  11656 ve 11573 (genişlik 1'e göre %0,9 ve %1,6 iyileşme). Genişlik 4 başlangıç seçimi; WebAssembly süresi ölçülünce
+  gözden geçirilecek.
+- Yapay zekânın hızlandırdığı yer: sezgiselin iskeleti ve testlerin büyük kısmı ilk denemede derlendi. Düzeltme gereken
+  yer: özellik testi ilk koşuda gerçek bir hata buldu. Öneri ile alternatifler karşılaştırılırken "kutuya hiç sığmayan"
+  ve "kutu sınırı yüzünden kalan" birimler ayrı sayılıyordu; aynı sayıda yerleşmemiş birimi olan daha pahalı bir çözüm
+  seçilebiliyordu. Karşılaştırma yerleşmemiş birimlerin toplamına göre yapılacak şekilde düzeltildi.
+
+## 2026-12-12 · Pakt · 2. kilometre taşı: WebAssembly köprüsü
+
+- `Pakt.Engine.Json`: System.Text.Json kaynak üreteciyle `EngineJson` (camelCase, enum'lar metin, `volumeMm3` yazılmaz)
+  ve `JsonBridge` (`Pack`, `CalculateDesi`; JSON alır, `{"result"}` ya da `{"error"}` verir, hiç fırlatmaz).
+  Köprü motor projesinde durduğu için testlenebilir; `Pakt.Engine.Wasm` yalnız iki `[JSExport]` satırıdır.
+- Testler: 45 (köprü için 7 yeni).
+- Paket boyutu (`dotnet publish`, trim tam, ölçüm `web/scripts/build-engine.mjs` çıktısı): 3623 KB ham, **1102 KB Brotli**.
+  AOT ile denendi: 2.2 MB Brotli.
+- Tarayıcı süresi (Playwright Chromium, headless, bu konteyner; Web Worker içinde, 50 birim / 10 kutu senaryosu):
+  - Yorumlayıcı: ısınma çağrısından sonraki ilk gerçek çağrı 205 ms, sonraki çağrılar 60–145 ms. Isınmasız ilk çağrı 564 ms.
+  - AOT: ısınmadan sonra ilk çağrı 101 ms, sonra 24–48 ms.
+  - Karar: yorumlayıcı. 300 ms hedefi ısınmayla karşılanıyor, indirme yarı yarıya küçük. İşçi yüklenince tek birimlik
+    bir siparişle motoru ısıtıyor.
+- Not: 1. taştaki "paket başına 15–20 ms" JIT'in ısınmadığı ölçümdü; 50 ısınma koşusundan sonra yerel süre 3,9 ms.
+- Yapay zekânın hızlandırdığı yer: kaynak üreteci ayarları ve işçi yükleyicisi ilk denemede çalıştı. Düzeltme: seçenek
+  nesnesine bağlanan bir bağlam (context) seçenekleri salt okunur yapıp tip başlatıcısını düşürdü; test yakaladı.
+
+## 2026-12-12 · Pakt · 3. ve 4. kilometre taşı: web, E2E ve CI
+
+- Angular 22.3 (standalone, signals, zone'suz), three.js 0.187. Motor Web Worker'da; 3D sahne `@defer` ile yalnız
+  görünür olunca yüklenir. Üretim derlemesi: ilk yük 217 KB ham / ~61 KB sıkıştırılmış (Angular CLI tahmini), 3D parçası
+  577 KB ham / ~120 KB, motor 1102 KB Brotli.
+- Durum URL parçasında (`#s=`, deflate-raw + base64url): paylaşım bağlantısı sunucuya hiçbir şey göndermez.
+- Playwright: 13 senaryo, masaüstü ve telefon projelerinde 22 koşu yeşil (4'ü bilerek tek projede). Uygulama
+  `/lab/pakt/` alt yolunda sunularak test edilir. axe-core ile iki temada WCAG 2.1 A/AA denetimi.
+- CI (`ci.yml`): .NET build + test, `wasm-tools` kurulumu, WASM publish, alt yol için Angular build, E2E. İlk koşuda
+  iki iş de yeşil.
+- Sezgisel düzeltmesi: ekranda defterlerin boşluklarda dik durduğu görülünce yerleşim kuralı "ilk uyan nokta" yerine
+  "üst yüzü en alçakta kalan nokta ve yönelim" yapıldı. Sabit tohumlu 50 rastgele siparişte toplam ücretlendirilen
+  ağırlık 1256,67'den 1247,30'a, yerleşmeyen birim 280'den 279'a indi; 50 birimlik senaryo yerelde 4–5 ms, tarayıcıda
+  ısınma sonrası ilk çağrı 200 ms ile aynı kaldı.
+- Yapay zekânın hızlandırdığı yer: bileşenler, worker köprüsü ve testler kısa sürede çalışır hâle geldi. Düzeltme
+  gerekenler: telefonda tek sütunlu ızgara içeriğe göre genişleyip sayfayı yana taşırdı (`minmax(0, 1fr)`); ürün
+  satırında ad alanı sıfıra çöktü; axe, kutu listesindeki yanlış `radiogroup` rolünü ve açık temada üst üste binen
+  zemin tonlarındaki düşük etiket kontrastını yakaladı; ilk paylaşım testi hesap bitmeden toplamı okuyordu.
+
+## 2026-12-12 · Pakt · planlayıcı için ölçüm ve hızlı yol
+
+- Orkestratörün isteğiyle iki ölçüm (bu konteyner, 4 çekirdek, .NET 10 Release, 50 ısınma + 200 koşu ortalaması, üç tekrar):
+  - 50 birim × 10 kutu tipi: paket başına 2,8–3,0 ms.
+  - 5 birim × 1 kutu tipi: paket başına 0,05 ms. Tek kutu tipinde karma arama ile o tipin alternatifi aynı iş olduğundan
+    artık bir kez yapılıyor; bu vaka 0,09 ms'den 0,05 ms'ye indi.
+- Sığmayacağı belli birimler zaten erken eleniyor: tek başına hiçbir kutuya sığmayan ya da ağır gelen birim aramaya hiç
+  girmez; doldurmada hacmi ya da ağırlığı kalan yeri aşan birim geometriye bakılmadan geçilir; aynı satırın reddedilen
+  biriminden sonrakiler yeniden denenmez.
+- `Packer` durumsuzdur (yalnız salt okunur ışın genişliği); her doldurma kendi nesnesini kurar. Tek bir örneği 32 paralel
+  çağrıyla paylaşan test aynı sonucu doğrular. Test sayısı 47.

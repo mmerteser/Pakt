@@ -1,0 +1,57 @@
+.box {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name name remove'
+    'inner inner inner'
+    'outer outer outer'
+    'tare max max'
+    'usual usual usual';
+}
+
+.name {
+  grid-area: name;
+}
+.inner {
+  grid-area: inner;
+}
+.outer {
+  grid-area: outer;
+}
+.tare {
+  grid-area: tare;
+}
+.max {
+  grid-area: max;
+}
+.usual {
+  grid-area: usual;
+}
+.remove {
+  grid-area: remove;
+}
+
+.desi {
+  flex: none;
+}
+
+@media (min-width: 560px) {
+  .box {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name remove'
+      'inner outer outer'
+      'tare max max'
+      'usual usual usual';
+  }
+}
+
+@media (min-width: 1040px) {
+  .box {
+    grid-template-areas:
+      'name name remove'
+      'inner inner inner'
+      'outer outer outer'
+      'tare max max'
+      'usual usual usual';
+  }
+}

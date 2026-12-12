@@ -1,0 +1,75 @@
+<section class="panel scene" aria-labelledby="scene-heading">
+  <div class="head">
+    <h2 id="scene-heading">{{ t.heading }}</h2>
+    <p class="hint">{{ t.hint }}</p>
+  </div>
+
+  @if (packed().length > 1) {
+    <div class="tabs" role="tablist" [attr.aria-label]="t.heading">
+      @for (b of packed(); track $index) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [attr.aria-selected]="selected() === $index"
+          [attr.tabindex]="selected() === $index ? 0 : -1"
+          (click)="selectBox($index)"
+          (keydown)="onTabKey($event, $index)"
+        >
+          {{ t.boxTab($index + 1, store.boxesByKey().get(b.boxTypeId)?.name ?? '') }}
+        </button>
+      }
+    </div>
+  }
+
+  <div class="stage" #stage>
+    <canvas
+      #canvas
+      tabindex="0"
+      role="img"
+      data-testid="scene-canvas"
+      [attr.aria-label]="t.label(boxRow()?.name ?? '')"
+      (keydown)="onCanvasKey($event)"
+    ></canvas>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="primary" (click)="togglePlay()" [disabled]="total() === 0" data-testid="play">
+      {{ playing() ? t.pause : t.play }}
+    </button>
+    <button type="button" (click)="restart()" [disabled]="total() === 0">{{ t.restart }}</button>
+    <label class="slider">
+      <span class="label">{{ t.step }}</span>
+      <input
+        type="range"
+        min="0"
+        [max]="total()"
+        [value]="step()"
+        [attr.aria-valuetext]="t.stepOf(step(), total())"
+        (input)="setStep(+$any($event.target).value)"
+        data-testid="step"
+      />
+      <span class="mono count">{{ t.stepOf(step(), total()) }}</span>
+    </label>
+  </div>
+  <p class="hint now" aria-live="polite">{{ lastPlaced() }}</p>
+
+  <ul class="legend" [attr.aria-label]="t.legend">
+    @for (p of legend(); track p.key) {
+      <li>
+        <span class="swatch mono" [style.background]="p.color" [style.color]="p.text" aria-hidden="true">{{ p.number }}</span>
+        <span>{{ p.name }}</span>
+        <span class="mono label">×{{ p.count }}</span>
+      </li>
+    }
+  </ul>
+
+  <ol class="visually-hidden" [attr.aria-label]="t.placements">
+    @for (u of units(); track $index) {
+      <li>
+        {{ u.name }} ({{ u.placement.unit }}.),
+        {{ t.position(cm(u.placement.x), cm(u.placement.y), cm(u.placement.z)) }}
+      </li>
+    }
+  </ol>
+</section>

@@ -106,7 +106,20 @@ public sealed record UnplacedUnit(
 public sealed record PackResult(
     IReadOnlyList<PackedBox> Boxes,
     decimal TotalChargeableWeight,
-    IReadOnlyList<UnplacedUnit> Unplaced);
+    IReadOnlyList<UnplacedUnit> Unplaced)
+{
+    /// <summary>
+    /// The same order packed into one box type only, for every box type in the request (in request order).
+    /// Lets a host compare the recommendation with "the box I usually use" or "the largest box".
+    /// Alternatives never carry alternatives of their own.
+    /// </summary>
+    public IReadOnlyList<PackAlternative> Alternatives { get; init; } = [];
+}
+
+/// <summary>The order packed with a single box type (as many boxes of it as the options allow).</summary>
+public sealed record PackAlternative(
+    string BoxTypeId,
+    PackResult Result);
 
 /// <summary>Finds the packing with the lowest total chargeable weight. Must be deterministic.</summary>
 public interface IPacker
