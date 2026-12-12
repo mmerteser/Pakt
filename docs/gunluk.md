@@ -44,3 +44,22 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
 - Not: 1. taştaki "paket başına 15–20 ms" JIT'in ısınmadığı ölçümdü; 50 ısınma koşusundan sonra yerel süre 3,9 ms.
 - Yapay zekânın hızlandırdığı yer: kaynak üreteci ayarları ve işçi yükleyicisi ilk denemede çalıştı. Düzeltme: seçenek
   nesnesine bağlanan bir bağlam (context) seçenekleri salt okunur yapıp tip başlatıcısını düşürdü; test yakaladı.
+
+## 2026-12-12 · Pakt · 3. ve 4. kilometre taşı: web, E2E ve CI
+
+- Angular 22.3 (standalone, signals, zone'suz), three.js 0.187. Motor Web Worker'da; 3D sahne `@defer` ile yalnız
+  görünür olunca yüklenir. Üretim derlemesi: ilk yük 217 KB ham / ~61 KB sıkıştırılmış (Angular CLI tahmini), 3D parçası
+  577 KB ham / ~120 KB, motor 1102 KB Brotli.
+- Durum URL parçasında (`#s=`, deflate-raw + base64url): paylaşım bağlantısı sunucuya hiçbir şey göndermez.
+- Playwright: 13 senaryo, masaüstü ve telefon projelerinde 22 koşu yeşil (4'ü bilerek tek projede). Uygulama
+  `/lab/pakt/` alt yolunda sunularak test edilir. axe-core ile iki temada WCAG 2.1 A/AA denetimi.
+- CI (`ci.yml`): .NET build + test, `wasm-tools` kurulumu, WASM publish, alt yol için Angular build, E2E. İlk koşuda
+  iki iş de yeşil.
+- Sezgisel düzeltmesi: ekranda defterlerin boşluklarda dik durduğu görülünce yerleşim kuralı "ilk uyan nokta" yerine
+  "üst yüzü en alçakta kalan nokta ve yönelim" yapıldı. Sabit tohumlu 50 rastgele siparişte toplam ücretlendirilen
+  ağırlık 1256,67'den 1247,30'a, yerleşmeyen birim 280'den 279'a indi; 50 birimlik senaryo yerelde 4–5 ms, tarayıcıda
+  ısınma sonrası ilk çağrı 200 ms ile aynı kaldı.
+- Yapay zekânın hızlandırdığı yer: bileşenler, worker köprüsü ve testler kısa sürede çalışır hâle geldi. Düzeltme
+  gerekenler: telefonda tek sütunlu ızgara içeriğe göre genişleyip sayfayı yana taşırdı (`minmax(0, 1fr)`); ürün
+  satırında ad alanı sıfıra çöktü; axe, kutu listesindeki yanlış `radiogroup` rolünü ve açık temada üst üste binen
+  zemin tonlarındaki düşük etiket kontrastını yakaladı; ilk paylaşım testi hesap bitmeden toplamı okuyordu.

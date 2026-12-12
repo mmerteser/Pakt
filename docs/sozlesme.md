@@ -35,8 +35,8 @@ Uzunluklar milimetre, ağırlıklar gram, hepsi tam sayı. Geometri böylece kes
 ## Sezgisel
 
 - Tek kutu: extreme-point yerleştirme (Crainic, Perboli ve Tadei, 2008). Birimler büyükten küçüğe denenir; her birim
-  alttan, arkadan, soldan ilk uygun noktaya, izin verilen yönelimlerden ilk sığanıyla konur. Yönelimler en alçaktan
-  başlar (birim en geniş yüzünün üstüne yatar).
+  serbest noktalar ve izin verilen yönelimler arasından **üst yüzü en alçakta kalan** yere konur (eşitlikte en alçak,
+  en arka, en soldaki nokta; sonra en alçak yönelim).
 - Havada duran birim yok: yerde olmayan bir birimin tabanının en az %60'ı hemen altındaki birimlerin üstüne basar.
 - Çoklu kutu: ışın araması (genişlik 4). Her adımda sıradaki kutu olarak her tip denenir, en iyi birkaç kısmi çözüm
   "şimdiye kadarki maliyet + kalan birimler için alt sınır" ile seçilir.

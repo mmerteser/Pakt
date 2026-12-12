@@ -8,9 +8,9 @@ internal sealed record FillResult(IReadOnlyList<PlacedUnit> Placed, IReadOnlyLis
 
 /// <summary>
 /// Fills a single box with an extreme-point heuristic (after Crainic, Perboli and Tadei, 2008).
-/// Units are tried in the given order. Each one goes to the first free extreme point, in bottom-back-left
-/// order, where one of its allowed orientations fits without overlapping, without crossing the walls and
-/// with enough of its base resting on the floor or on other units. Placing a unit opens new extreme points
+/// Units are tried in the given order. Each one goes to the free extreme point and allowed orientation that
+/// keeps its top lowest (ties: lowest, backmost, leftmost point), where it fits without overlapping, without
+/// crossing the walls and with enough of its base resting on the floor or on other units. Placing a unit opens new extreme points
 /// at its three far corners, each also projected back onto the nearest surface.
 /// </summary>
 internal sealed class BoxFiller
@@ -68,12 +68,27 @@ internal sealed class BoxFiller
 
     private bool TryPlace(PackUnit unit, out PlacedUnit placement)
     {
+        // Among all free points and orientations, take the placement whose top stays lowest, then the lowest,
+        // backmost, leftmost one. A notebook lies flat on the stack instead of standing on its edge in a gap.
+        // Points are sorted by height, so once a point is at or above the best top nothing later can beat it.
+        Cuboid? best = null;
+        var bestSize = default(Size);
         foreach (var p in _points)
         {
+            if (best is { } b && p.Z >= b.Z2)
+            {
+                break;
+            }
+
             foreach (var o in unit.Orientations)
             {
                 var candidate = new Cuboid(p.X, p.Y, p.Z, p.X + o.LengthMm, p.Y + o.WidthMm, p.Z + o.HeightMm);
                 if (candidate.X2 > _inner.LengthMm || candidate.Y2 > _inner.WidthMm || candidate.Z2 > _inner.HeightMm)
+                {
+                    continue;
+                }
+
+                if (best is { } current && candidate.Z2 >= current.Z2)
                 {
                     continue;
                 }
@@ -83,10 +98,16 @@ internal sealed class BoxFiller
                     continue;
                 }
 
-                Commit(candidate);
-                placement = new PlacedUnit(unit, p.X, p.Y, p.Z, o);
-                return true;
+                best = candidate;
+                bestSize = o;
             }
+        }
+
+        if (best is { } chosen)
+        {
+            Commit(chosen);
+            placement = new PlacedUnit(unit, chosen.X1, chosen.Y1, chosen.Z1, bestSize);
+            return true;
         }
 
         placement = default;

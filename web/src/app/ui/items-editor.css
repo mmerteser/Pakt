@@ -28,7 +28,7 @@
 
 @media (min-width: 560px) {
   .item {
-    grid-template-columns: minmax(0, 1fr) 5.5rem 4.5rem auto;
+    grid-template-columns: minmax(0, 1fr) 6.5rem 4.5rem auto;
     grid-template-areas:
       'name name name remove'
       'size weight qty upright';
