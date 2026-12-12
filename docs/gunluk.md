@@ -28,6 +28,51 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   ve "kutu sınırı yüzünden kalan" birimler ayrı sayılıyordu; aynı sayıda yerleşmemiş birimi olan daha pahalı bir çözüm
   seçilebiliyordu. Karşılaştırma yerleşmemiş birimlerin toplamına göre yapılacak şekilde düzeltildi.
 
+## 2026-12-12 · Pakt MCP
+
+- **Sunucu iskeleti** (`src/Pakt.Mcp`): resmî C# MCP SDK'sı `ModelContextProtocol` 2.4.1, Generic Host, stdio taşıması,
+  loglar stderr'e. .NET aracı olarak paketlenir (`pakt-mcp`) ve `McpServer` paket tipiyle `.mcp/server.json` taşır;
+  biçim SDK'nın resmî şablonundan (`Microsoft.McpServer.ProjectTemplates` 1.2.1) alındı. `dotnet pack` çıktısı 1 473 020 bayt;
+  yerel kaynaktan `dotnet tool install` ile kurulup `pakt-mcp` komutuyla stdio üzerinden konuşuldu.
+- **Araçlar**: `calculate_desi`, `pack_order`, `compare_boxes`, `recommend_box_set`; `pakt://boxes/samples` kaynağı (örnek
+  etiketli 6 kutu) ve `shipping_cost_analysis` istemi. Bütün ölçüler mm, ağırlıklar g; açıklamalar cm ve kg dönüşümünü söyler.
+  Girdi hataları tek seferde, alan yoluyla (`items[1].weightG ...`) ve düzeltme yoluyla döner. Sonuçlar yapılandırılmış içerik
+  (çıktı şemasıyla) ve okunur JSON metni.
+- **Planlayıcı** (`src/Pakt.Planning`): sipariş geçmişi CSV (virgül, noktalı virgül, sekme) ya da JSON; aday kutu verilmezse
+  siparişlerden ızgara üretilir. Her sipariş her adaya ayrı paketlenir (maliyet tablosu), sonra açgözlü seçim ve takas ile yerel
+  iyileştirme. Siparişin içinde kutu tiplerini karıştırmak planlamada hesaba katılmaz; bu bilinçli bir basitleştirme.
+- **Ölçüm**, 1000 sipariş × 30 aday, k = 4, 30 000 paketleme çağrısı, 4 çekirdekli bulut makinesi:
+  - testteki basit raf paketleyiciyle (Debug): 300 ms.
+  - gerçek motorla (`pakt-web` dalındaki `Packer`, geçici bir çalışma ağacında birleştirilerek, Release): ilk koşu 922 ms (JIT dahil),
+    sonraki iki koşu 382 ms ve 353 ms.
+- **Testler**: planlayıcı 33, MCP 37 (7'si sunucuyu ayrı süreç olarak başlatıp SDK istemcisiyle stdio üzerinden konuşur). Elle
+  hesaplanmış vakaların hepsi gerçek motorla da geçti (yine geçici çalışma ağacında). `.github/workflows/mcp.yml` test ve
+  `dotnet pack` koşar, yalnız PR'da ve main'de.
+- **Yapay zekâ nerede hızlandırdı**: SDK'nın 2.x belgeleri sitede yoktu (yalnız 1.x); API'yi paketin XML belgelerinden ve resmî
+  şablondan çıkarmak, araç sınıflarını ve hand-checked test vakalarını yazmak dakikalar sürdü.
+- **Nerede düzeltme gerekti**: kendi `snake_case` enum dönüştürücüm SDK'nın varsayılan dönüştürücüsünün arkasında kaldığı için
+  şemada `UpToWhole` göründü (dönüştürücü listenin başına alındı); bir testte sipariş sırası yanlış beklenmişti; bir test yorumunda
+  kutu sayısı hesabı yanlıştı. Hepsi ilk test koşusunda yakalandı.
+
+## 2026-12-12 · Pakt MCP · motorla birleşme
+
+- Dal, motorun PR'ının (#1) son commit'i `02e6a5b` üzerine rebase edildi; sunucudaki yer tutucu yerine motorun `Packer`'ı geldi.
+  Ortak dosyalarda (`docs/gunluk.md`) iki tarafın bölümü de korundu.
+- Orkestratörün önerisiyle planlayıcı motoru daha az çağırıyor: bir birimin hiçbir yönde giremediği ya da tek başına ağırlık
+  sınırını aştığı çiftler motorsuz elenir, aynı içerikli siparişler bir kez paketlenir, paralellik isteğe bağlıdır (`IPacker`
+  thread-safe olmayı vaat etmez; sunucu, motorun `Packer`'ı thread-safe olduğu için işlemci sayısını kullanır).
+- **Ölçüm** (gerçek motor, Release, 4 çekirdek, JIT için küçük bir ısınma koşusundan sonra; üç ayrı süreç): 1000 sipariş ×
+  30 aday, k = 4. 30 000 çiftin 12 780'i elendi, 17 220 çağrı kaldı. Seri 690, 753, 745 ms; 4 iş parçacığıyla 170, 174, 153 ms.
+  Plan iki ayarda aynı (toplam 14 575). Önceki ölçümle (353–382 ms) fark: o rakamlar aynı süreçte tam bir 1000'lik koşudan
+  sonraki ikinci ve üçüncü koşulardı; bu ölçümde ısınma yalnız 50 sipariş, JIT henüz tam optimize kodu üretmemiş olabilir.
+- Örnek konuşma (`docs/mcp.md`) sunucuya stdio üzerinden gerçekten gönderilen çağrılarla yazıldı. 120 siparişlik uydurma
+  örnek geçmişte 3 960 çiftten 1 144'ü motora gitti; planlama 64 ms sürdü.
+- `dotnet pack` çıktısı artık 1 499 960 bayt (motor dahil).
+- Kalem ve kutu kimlikleri, verilmemişse benzersiz adlardan türetiliyor; sonuçlarda `item-1` yerine `Kupa` görünüyor.
+- **Testler**: motor 38, planlayıcı 41 (4'ü gerçek motorla), MCP 41 (10'u sunucuyu ayrı süreç olarak başlatır).
+- **Düzeltme gereken yer**: çağrı sayısını sayan bir test, ön eleme gelince 20'den 14'e düştü; beklenti elle yeniden sayıldı
+  ve yorumu yazıldı.
+
 ## 2026-12-12 · Pakt · 2. kilometre taşı: WebAssembly köprüsü
 
 - `Pakt.Engine.Json`: System.Text.Json kaynak üreteciyle `EngineJson` (camelCase, enum'lar metin, `volumeMm3` yazılmaz)
@@ -75,3 +120,14 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   biriminden sonrakiler yeniden denenmez.
 - `Packer` durumsuzdur (yalnız salt okunur ışın genişliği); her doldurma kendi nesnesini kurar. Tek bir örneği 32 paralel
   çağrıyla paylaşan test aynı sonucu doğrular. Test sayısı 47.
+
+## 2026-12-12 · Pakt MCP · motorun son hâliyle
+
+- Dal, #1'in son head'i `b6f108b` üzerine yeniden rebase edildi. `Pakt.slnx`'te bütün proje satırları (Engine.Wasm dahil, #1'deki
+  sırasıyla) korundu; bu günlükte bölümler commit saatine göre sıralandı.
+- Motor yerleşim kuralını değiştirdiği için ("üstü en alçakta kalan yer") örnek konuşmadaki planlama çıktısı yeniden kaydedildi:
+  önerilen kümenin toplamı 782'den 786'ya, mevcut düzeninki 1260'tan 1267'ye çıktı; tasarruf 481 (%38,0). Diğer çağrıların çıktısı
+  değişmedi. Planlama bu koşuda 56 ms.
+- 1000 × 30 ölçümü yeniden (aynı yöntem, üç ayrı süreç): seri 670, 616, 663 ms; 4 iş parçacığıyla 128, 142, 124 ms; 17 220 çağrı,
+  plan iki ayarda aynı (toplam 14 491).
+- Testler: motor 47, planlayıcı 41, MCP 41; hepsi yeşil. `dotnet pack` çıktısı 1 575 270 bayt.

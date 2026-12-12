@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The server's build output lands next to the tests, so the stdio tests can start it with `dotnet Pakt.Mcp.dll`. -->
+    <ProjectReference Include="..\..\src\Pakt.Mcp\Pakt.Mcp.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Pakt.Planning.Tests\ShelfPacker.cs" Link="ShelfPacker.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Data\*.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

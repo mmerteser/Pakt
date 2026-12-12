@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Pakt.Mcp</RootNamespace>
+    <RollForward>Major</RollForward>
+
+    <!-- A .NET tool (`dotnet tool install`) that NuGet also lists as an MCP server (`dnx Pakt.Mcp`). -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>pakt-mcp</ToolCommandName>
+    <PackageType>McpServer</PackageType>
+
+    <PackageId>Pakt.Mcp</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Mert Eser</Authors>
+    <Description>MCP server for Pakt: finds the box with the lowest chargeable weight (desi or kg, whichever is larger) for an order, compares boxes and plans which box sizes to stock.</Description>
+    <PackageTags>mcp;mcp-server;packing;bin-packing;desi;shipping</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include=".mcp\server.json" Pack="true" PackagePath="/.mcp/" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="ModelContextProtocol" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pakt.Engine\Pakt.Engine.csproj" />
+    <ProjectReference Include="..\Pakt.Planning\Pakt.Planning.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pakt.Mcp.Tests" />
+  </ItemGroup>
+
+</Project>

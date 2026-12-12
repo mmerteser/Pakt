@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Pakt.Planning</RootNamespace>
+    <Description>Box inventory planner for Pakt: picks the k box sizes that minimise total chargeable weight over an order history.</Description>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Pakt.Engine\Pakt.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pakt.Planning.Tests" />
+  </ItemGroup>
+</Project>

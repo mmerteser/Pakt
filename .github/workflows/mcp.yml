@@ -1,0 +1,60 @@
+name: mcp
+
+# Pakt MCP server and planner. Runs on pull requests and on main only (Actions minutes are limited).
+on:
+  pull_request:
+    paths:
+      - "src/Pakt.Engine/**"
+      - "src/Pakt.Planning/**"
+      - "src/Pakt.Mcp/**"
+      - "tests/Pakt.Planning.Tests/**"
+      - "tests/Pakt.Mcp.Tests/**"
+      - "Directory.*.props"
+      - ".github/workflows/mcp.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/Pakt.Engine/**"
+      - "src/Pakt.Planning/**"
+      - "src/Pakt.Mcp/**"
+      - "tests/Pakt.Planning.Tests/**"
+      - "tests/Pakt.Mcp.Tests/**"
+      - "Directory.*.props"
+      - ".github/workflows/mcp.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test-and-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test planner
+        run: dotnet test tests/Pakt.Planning.Tests -c Release
+
+      - name: Test MCP server (unit and stdio)
+        run: dotnet test tests/Pakt.Mcp.Tests -c Release
+
+      - name: Pack
+        run: dotnet pack src/Pakt.Mcp -c Release -o artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pakt-mcp-nupkg
+          path: artifacts/*.nupkg
+          retention-days: 7
