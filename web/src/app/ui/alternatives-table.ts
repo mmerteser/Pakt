@@ -13,7 +13,7 @@ import { OrderStore } from '../state/order.store';
         <h2 id="alt-heading">{{ t.heading }}</h2>
         <p class="hint">{{ t.hint }}</p>
         <div class="table-wrap">
-          <table data-testid="alternatives">
+          <table class="cards" data-testid="alternatives">
             <thead>
               <tr>
                 <th scope="col">{{ t.box }}</th>
@@ -26,10 +26,10 @@ import { OrderStore } from '../state/order.store';
             <tbody>
               <tr class="best">
                 <th scope="row">{{ recommended().name }} <span class="tag">{{ t.recommended }}</span></th>
-                <td class="num mono">{{ recommended().count }}</td>
-                <td class="num mono">{{ n(recommended().total) }}</td>
-                <td class="num mono">{{ t.none }}</td>
-                <td class="num mono">{{ recommended().unplaced || t.none }}</td>
+                <td class="num mono" [attr.data-label]="t.count">{{ recommended().count }}</td>
+                <td class="num mono" [attr.data-label]="t.total">{{ n(recommended().total) }}</td>
+                <td class="num mono" [attr.data-label]="t.difference">{{ t.none }}</td>
+                <td class="num mono" [attr.data-label]="t.unplaced">{{ recommended().unplaced || t.none }}</td>
               </tr>
               @for (row of rows(); track row.key) {
                 <tr>
@@ -39,10 +39,10 @@ import { OrderStore } from '../state/order.store';
                       <span class="tag muted">{{ t.usual }}</span>
                     }
                   </th>
-                  <td class="num mono">{{ row.count }}</td>
-                  <td class="num mono">{{ n(row.total) }}</td>
-                  <td class="num mono">{{ row.difference }}</td>
-                  <td class="num mono">{{ row.unplaced || t.none }}</td>
+                  <td class="num mono" [attr.data-label]="t.count">{{ row.count }}</td>
+                  <td class="num mono" [attr.data-label]="t.total">{{ n(row.total) }}</td>
+                  <td class="num mono" [attr.data-label]="t.difference">{{ row.difference }}</td>
+                  <td class="num mono" [attr.data-label]="t.unplaced">{{ row.unplaced || t.none }}</td>
                 </tr>
               }
             </tbody>

@@ -33,7 +33,7 @@
       }
 
       <div class="table-wrap">
-        <table>
+        <table class="cards">
           <thead>
             <tr>
               <th scope="col">{{ tr.boxes.name }}</th>
@@ -47,10 +47,10 @@
             @for (row of rows(); track row.index) {
               <tr>
                 <th scope="row">{{ row.index }}. {{ row.name }}</th>
-                <td class="num mono">{{ n(row.box.desi) }}</td>
-                <td class="num mono">{{ kg(row.box.grossWeightGrams) }}</td>
-                <td class="num mono strong">{{ n(row.box.chargeableWeight) }}</td>
-                <td class="num mono">%{{ pct(row.box.fillRatio) }}</td>
+                <td class="num mono" [attr.data-label]="t.desi">{{ n(row.box.desi) }}</td>
+                <td class="num mono" [attr.data-label]="t.kg">{{ kg(row.box.grossWeightGrams) }}</td>
+                <td class="num mono strong" [attr.data-label]="tr.alternatives.total">{{ n(row.box.chargeableWeight) }}</td>
+                <td class="num mono" [attr.data-label]="t.fill">%{{ pct(row.box.fillRatio) }}</td>
               </tr>
             }
           </tbody>

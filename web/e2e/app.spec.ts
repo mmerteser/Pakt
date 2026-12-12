@@ -185,6 +185,22 @@ test('fits a phone screen without sideways scrolling', async ({ page, isMobile }
   const widths = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   expect(widths[0]).toBeLessThanOrEqual(widths[1]);
   await expect(page.getByTestId('total')).toBeInViewport();
+
+  // No card hides content behind a sideways scroll either: every table fits its card.
+  const wraps = page.locator('.table-wrap');
+  await expect(wraps).toHaveCount(2);
+  for (const wrap of await wraps.all()) {
+    const [scroll, client] = await wrap.evaluate((el) => [el.scrollWidth, el.clientWidth]);
+    expect(scroll).toBeLessThanOrEqual(client);
+  }
+  const panels = page.locator('.panel');
+  for (const panel of await panels.all()) {
+    const overflow = await panel.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return [...el.querySelectorAll('*')].some((child) => child.getBoundingClientRect().right > box.right + 1);
+    });
+    expect(overflow).toBe(false);
+  }
 });
 
 for (const scheme of ['dark', 'light'] as const) {
