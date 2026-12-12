@@ -1,5 +1,7 @@
 # Pakt
 
+**Canlı:** https://mmerteser.github.io/Pakt/
+
 > **In English.** Pakt takes an e-commerce order and the boxes a seller keeps in stock, and finds the box, or mix of
 > boxes, with the lowest chargeable weight (the larger of volumetric "desi" and kilograms). It shows the packing in 3D,
 > step by step, and how much it saves against the seller's usual box. One deterministic C# engine runs in three places:
@@ -77,12 +79,15 @@ npm start             # http://localhost:4200
 npm run build:lab
 npx playwright install chromium
 npm run e2e
+# GitHub Pages'teki alt yolla: npx ng build --base-href /Pakt/ && PAKT_BASE=/Pakt/ npm run e2e
 ```
 
 ## Statik yayın
 
 `web/` derlemesi düz statik dosyadır; sunucu kodu yoktur.
 
+- GitHub Pages: `.github/workflows/pages.yml` main'e her push'ta `--base-href /Pakt/` ile derleyip
+  https://mmerteser.github.io/Pakt/ adresine yayınlar.
 - Kökte yayın: `npm run build`. Alt yolda yayın: `npx ng build --base-href /lab/pakt/` (ya da `npm run build:lab`).
   Motor dosyaları `document.baseURI`'ye göre yüklendiği için alt yol yalnız bu derleme ayarıdır.
 - Çıktı: `web/dist/web/browser/`. `.wasm` dosyaları `application/wasm` türüyle sunulmalı.

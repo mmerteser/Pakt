@@ -1,9 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // End-to-end tests run against the production build served under a sub-path,
-// the same way the app will be hosted (for example /lab/pakt/). Build first: `npm run build:lab`.
+// the same way the app will be hosted. Build first with the same base: `npm run build:lab` serves /lab/pakt/;
+// for GitHub Pages, `npx ng build --base-href /Pakt/` and `PAKT_BASE=/Pakt/ npx playwright test`.
 const port = 4300;
-const base = '/lab/pakt/';
+const base = process.env['PAKT_BASE'] ?? '/lab/pakt/';
 
 export default defineConfig({
   testDir: './e2e',

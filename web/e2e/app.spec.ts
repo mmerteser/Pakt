@@ -75,7 +75,8 @@ test('the copy button puts the share link on the clipboard', async ({ page, cont
 
   await expect(page.getByText('Bağlantı kopyalandı.')).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toMatch(/\/lab\/pakt\/#s=[\w-]+$/);
+  expect(copied).toBe(`${new URL('./', page.url()).href}${new URL(copied).hash}`);
+  expect(copied).toMatch(/#s=[\w-]+$/);
 });
 
 test('products can be pasted from a spreadsheet', async ({ page }) => {

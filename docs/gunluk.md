@@ -151,3 +151,11 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   etkilenmez), "Kargo kuralı" → "Desi hesabı", "Yerleşmeyen" → "Sığmayan", "Tablodan yapıştır" → "Excel’den yapıştır".
 - Ders: arayüz metni İngilizce düşünülüp çevrilmemeli; önce kullanıcının bu işi nasıl anlattığına bakılmalı.
 - Mert'in kararıyla "ücretlendirilen ağırlık" olduğu gibi kaldı; önerilen "ücrete esas ağırlık" uygulanmadı.
+
+## 2026-12-12 · Pakt · GitHub Pages
+
+- Mert'in kararı: repo herkese açılacak, web uygulaması GitHub Pages'ten https://mmerteser.github.io/Pakt/ adresinde yayınlanacak.
+- `.github/workflows/pages.yml`: main'e push'ta ve elle; motoru WebAssembly'ye derler, `--base-href /Pakt/` ile
+  Angular derler, `.br` ve `.gz` kopyalarını atar (Pages kendisi sıkıştırır, onları sunmaz), Pages'e yükler. Aynı anda
+  tek yayın.
+- E2E'nin alt yolu artık `PAKT_BASE` ile seçiliyor. `/Pakt/` ve `/lab/pakt/` derlemelerinin ikisinde de 27 koşu yeşil.
