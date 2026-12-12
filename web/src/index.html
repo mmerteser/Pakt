@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pakt · en az desiyle paketle</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Siparişi elindeki kutulara yerleştirir, en düşük ücretlendirilen ağırlığı (desi ya da kg) bulur ve yerleşimi üç boyutlu gösterir."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0B0F0E" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F8FAF9" media="(prefers-color-scheme: light)" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // Theme before first paint: saved choice, otherwise the system's preference.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('pakt-theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+    <noscript>Pakt tarayıcıda çalışır; JavaScript gerekiyor.</noscript>
+  </body>
+</html>

@@ -1,0 +1,104 @@
+<section class="panel" aria-labelledby="boxes-heading">
+  <div class="head">
+    <h2 id="boxes-heading">{{ t.heading }}</h2>
+    <p class="hint">{{ t.hint }}</p>
+  </div>
+
+  @if (rows().length) {
+    <ul class="rows" data-testid="boxes" role="radiogroup" [attr.aria-label]="t.usual">
+      @for (row of rows(); track row.box.key; let i = $index) {
+        <li class="row box" [attr.data-key]="row.box.key">
+          <div class="field name">
+            <span class="label" aria-hidden="true">{{ t.name }}</span>
+            <div class="name-line">
+              <input
+                type="text"
+                data-field="name"
+                maxlength="80"
+                [attr.aria-label]="t.name + ' ' + (i + 1)"
+                [value]="row.box.name"
+                (input)="update(row.box.key, { name: $any($event.target).value })"
+              />
+              @if (row.box.sample) {
+                <span class="tag">{{ t.sample }}</span>
+              }
+              @if (row.desi !== null) {
+                <span class="label desi">{{ n(row.desi) }} desi</span>
+              }
+            </div>
+          </div>
+
+          @for (which of ['inner', 'outer']; track which) {
+            <div class="field" [class]="which">
+              <span class="label" aria-hidden="true">{{ which === 'inner' ? t.inner : t.outer }} · {{ t.dims.join(' × ') }} (cm)</span>
+              <div class="dims">
+                @for (axis of [0, 1, 2]; track axis) {
+                  <app-num
+                    [value]="which === 'inner' ? row.box.inner[axis] : row.box.outer[axis]"
+                    [label]="
+                      (row.box.name || t.name) + ', ' + (which === 'inner' ? t.inner : t.outer) + ' ' + t.dimNames[axis] + ' (cm)'
+                    "
+                    [invalid]="row.problem === 'size' || row.problem === 'outerSmaller'"
+                    (valueChange)="setDim(row.box, $any(which), axis, $event)"
+                  />
+                }
+              </div>
+            </div>
+          }
+
+          <div class="field tare">
+            <span class="label" aria-hidden="true">{{ t.tare }} (kg)</span>
+            <app-num
+              [value]="row.box.tareKg"
+              [label]="(row.box.name || t.name) + ', ' + t.tare + ' (kg)'"
+              [invalid]="row.problem === 'weight'"
+              (valueChange)="update(row.box.key, { tareKg: $event ?? 0 })"
+            />
+          </div>
+
+          <div class="field max">
+            <span class="label" aria-hidden="true">{{ t.max }} (kg)</span>
+            <app-num
+              [value]="row.box.maxKg"
+              [nullable]="true"
+              [placeholder]="t.noLimit"
+              [label]="(row.box.name || t.name) + ', ' + t.max + ' (kg)'"
+              [invalid]="row.problem === 'limit'"
+              (valueChange)="update(row.box.key, { maxKg: $event })"
+            />
+          </div>
+
+          <label class="check usual">
+            <input
+              type="radio"
+              name="usual-box"
+              [checked]="store.usualBoxKey() === row.box.key"
+              (change)="store.setUsualBox(row.box.key)"
+            />
+            <span>{{ t.usual }}</span>
+          </label>
+
+          <button
+            type="button"
+            class="icon ghost remove"
+            [attr.aria-label]="t.remove(row.box.name)"
+            (click)="remove(row.box.key, i)"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+
+          @if (row.problem) {
+            <p class="problem" role="status">{{ problems[row.problem] }}</p>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">{{ t.empty }}</p>
+  }
+
+  <div class="actions">
+    <button type="button" data-action="add-box" (click)="add()">{{ t.add }}</button>
+    <button type="button" (click)="store.restoreSampleBoxes()">{{ t.restore }}</button>
+  </div>
+</section>

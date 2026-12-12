@@ -1,0 +1,57 @@
+<a class="skip" href="#order">Siparişe geç</a>
+
+<header class="top glass">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M8 12.5 16 8l8 4.5v9L16 26l-8-4.5z M8 12.5 16 17l8-4.5M16 17v9" />
+    </svg>
+    <h1>{{ t.title }}</h1>
+    <span class="label lab">lab</span>
+  </div>
+  <button
+    type="button"
+    class="icon ghost theme"
+    data-testid="theme"
+    [attr.aria-label]="theme.theme() === 'dark' ? t.theme.toLight : t.theme.toDark"
+    (click)="theme.toggle()"
+  >
+    @if (theme.theme() === 'dark') {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
+    } @else {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
+    }
+  </button>
+</header>
+
+<main class="page">
+  <div class="intro">
+    <p class="tagline">{{ t.tagline }}</p>
+    <p>{{ t.intro }}</p>
+    <p class="hint">{{ t.privacy }}</p>
+  </div>
+
+  <div class="layout">
+    <div class="output">
+      <app-result-summary />
+      @defer (on viewport; prefetch on idle) {
+        <app-pack-scene />
+      } @placeholder {
+        <div class="panel scene-placeholder"><p class="hint">{{ t.scene.loading }}</p></div>
+      } @loading (minimum 200ms) {
+        <div class="panel scene-placeholder"><p class="hint">{{ t.scene.loading }}</p></div>
+      }
+      <app-alternatives />
+    </div>
+
+    <div class="inputs" id="order" tabindex="-1">
+      <app-items-editor />
+      <app-boxes-editor />
+      <app-rule-editor />
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <p class="label">{{ t.footer.lab }}</p>
+  <p class="hint">{{ t.footer.note }}</p>
+</footer>
