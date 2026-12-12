@@ -1,0 +1,24 @@
+name: ci
+
+# Only on pull requests and main: minutes on a private repository are not free.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore Pakt.slnx
+      - run: dotnet build Pakt.slnx -c Release --no-restore
+      - run: dotnet test Pakt.slnx -c Release --no-build
