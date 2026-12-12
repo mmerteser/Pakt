@@ -8,7 +8,7 @@ namespace Pakt.Mcp;
 /// <summary>A product line in an order.</summary>
 public sealed record ItemInput
 {
-    [Description("Optional id for this product line, echoed back in results. Defaults to \"item-1\", \"item-2\", ... by position.")]
+    [Description("Optional id for this product line, echoed back in results. Defaults to the name when it is unique, else \"item-1\", \"item-2\", ... by position.")]
     public string? Id { get; init; }
 
     [Description("Optional product name for readability.")]
@@ -36,7 +36,7 @@ public sealed record ItemInput
 /// <summary>A box size the seller has.</summary>
 public sealed record BoxInput
 {
-    [Description("Optional id for this box, echoed back in results. Defaults to \"box-1\", \"box-2\", ... by position.")]
+    [Description("Optional id for this box, echoed back in results. Defaults to the name when it is unique, else \"box-1\", \"box-2\", ... by position.")]
     public string? Id { get; init; }
 
     [Description("Optional box name for readability.")]

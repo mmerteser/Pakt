@@ -64,7 +64,7 @@ internal static class InputMapper
         {
             var input = items[i];
             var path = $"items[{i}]";
-            var id = string.IsNullOrWhiteSpace(input.Id) ? $"item-{i + 1}" : input.Id.Trim();
+            var id = DefaultId(input.Id, input.Name, $"item-{i + 1}", items, i, static x => (x.Id, x.Name));
             if (!ids.Add(id))
             {
                 errors.Add($"{path}.id \"{id}\" is used twice. Give each product line its own id, or use quantity for identical units.");
@@ -107,7 +107,7 @@ internal static class InputMapper
         {
             var input = boxes[i];
             var path = $"{field}[{i}]";
-            var id = string.IsNullOrWhiteSpace(input.Id) ? $"box-{i + 1}" : input.Id.Trim();
+            var id = DefaultId(input.Id, input.Name, $"box-{i + 1}", boxes, i, static x => (x.Id, x.Name));
             if (!ids.Add(id))
             {
                 errors.Add($"{path}.id \"{id}\" is used twice. Give each box its own id.");
@@ -155,6 +155,29 @@ internal static class InputMapper
 
         errors.ThrowIfAny();
         return result;
+    }
+
+    /// <summary>
+    /// The given id; else the name, if no other entry uses it as name or id; else the positional fallback.
+    /// Results then read "Kupa" instead of "item-1" when the model only passed names.
+    /// </summary>
+    private static string DefaultId<T>(string? id, string? name, string fallback, IReadOnlyList<T> all, int index, Func<T, (string? Id, string? Name)> key)
+    {
+        if (!string.IsNullOrWhiteSpace(id))
+        {
+            return id.Trim();
+        }
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return fallback;
+        }
+
+        var trimmed = name.Trim();
+        var clash = all.Where((_, j) => j != index).Select(key)
+            .Any(other => string.Equals(other.Id?.Trim(), trimmed, StringComparison.Ordinal)
+                || string.Equals(other.Name?.Trim(), trimmed, StringComparison.Ordinal));
+        return clash ? fallback : trimmed;
     }
 
     public static string Format(Size size) => $"{size.LengthMm}×{size.WidthMm}×{size.HeightMm} mm";

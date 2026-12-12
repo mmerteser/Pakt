@@ -302,3 +302,24 @@ public class EngineErrorTests
         Assert.Contains("between 1 and 20", Assert.Throws<McpException>(() => tools.PackOrder(items, maxBoxes: 21)).Message, StringComparison.Ordinal);
     }
 }
+
+public class IdDefaultTests
+{
+    [Fact]
+    public void Ids_default_to_unique_names_then_to_positions()
+    {
+        var items = InputMapper.Items(
+        [
+            new ItemInput { Name = "Kupa", LengthMm = 1, WidthMm = 1, HeightMm = 1, WeightG = 1 },
+            new ItemInput { Name = "Mum", LengthMm = 1, WidthMm = 1, HeightMm = 1, WeightG = 1 },
+            new ItemInput { Name = "Mum", LengthMm = 1, WidthMm = 1, HeightMm = 1, WeightG = 1 },
+            new ItemInput { LengthMm = 1, WidthMm = 1, HeightMm = 1, WeightG = 1 },
+            new ItemInput { Id = "x", Name = "Kupa", LengthMm = 1, WidthMm = 1, HeightMm = 1, WeightG = 1 },
+        ]);
+
+        Assert.Equal(["item-1", "item-2", "item-3", "item-4", "x"], items.Select(i => i.Id));
+
+        var named = InputMapper.Items([new ItemInput { Name = "Kupa", LengthMm = 1, WidthMm = 1, HeightMm = 1, WeightG = 1 }]);
+        Assert.Equal("Kupa", Assert.Single(named).Id);
+    }
+}
