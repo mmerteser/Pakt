@@ -3,7 +3,7 @@
 **English summary.** An MCP server that packs an order's items into the seller's boxes and finds the option with the lowest
 chargeable weight (desi or kg, whichever is larger). It also compares box sizes for one order and, from an order history,
 recommends the k box sizes to keep in stock with the saving against the current set. Sizes are integer millimetres, weights
-integer grams; the desi divisor and rounding are settings, not any real carrier's tariff. Runs locally over stdio on .NET 10.
+integer grams; the desi divisor and rounding are settings, not any real carrier's tariff. Runs locally over stdio on .NET 10. MIT licensed.
 
 ---
 
@@ -28,8 +28,8 @@ Claude Desktop (`claude_desktop_config.json`):
 }
 ```
 
-.NET aracı (dotnet tool) olarak da kurulabilir: `dotnet tool install --global Pakt.Mcp`, komut adı `pakt-mcp`. Bilgisayarda
-.NET 10 Runtime kurulu olmalıdır.
+.NET aracı (dotnet tool) olarak da kurulabilir: `dotnet tool install -g Pakt.Mcp`, komut adı `pakt-mcp`. Bilgisayarda
+.NET 10 SDK kurulu olmalıdır (`dnx` ve `dotnet tool` onunla gelir).
 
 ## Araçlar
 
@@ -47,3 +47,5 @@ Claude Desktop (`claude_desktop_config.json`):
 veri saklamaz; kayıtlarını (log) stderr'e yazar.
 
 Ayrıntılar, sınırlar ve gerçek çıktılarla bir örnek konuşma: depodaki `docs/mcp.md`.
+
+Lisans: MIT.

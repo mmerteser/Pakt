@@ -19,7 +19,7 @@
     <PackageProjectUrl>https://github.com/mmerteser/Pakt/blob/main/docs/mcp.md</PackageProjectUrl>
     <RepositoryUrl>https://github.com/mmerteser/Pakt</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <!-- License: left empty on purpose until Mert decides. -->
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 

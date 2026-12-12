@@ -1,0 +1,67 @@
+name: nuget
+
+# Publishes Pakt.Mcp to NuGet. Runs when an `mcp-v<version>` tag is pushed (e.g. mcp-v1.0.0), or by hand from the
+# Actions tab. The API key lives in the NUGET_API_KEY repository secret.
+on:
+  push:
+    tags: ["mcp-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuget
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check the API key secret
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error title=Missing secret::The NUGET_API_KEY repository secret is not set. Add it under Settings → Secrets and variables → Actions, then run this workflow again."
+            exit 1
+          fi
+
+      - name: Check the version
+        run: |
+          version=$(dotnet msbuild src/Pakt.Mcp/Pakt.Mcp.csproj -getProperty:Version)
+          echo "Project version: $version"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            tag_version="${GITHUB_REF_NAME#mcp-v}"
+            if [ "$tag_version" != "$version" ]; then
+              echo "::error title=Version mismatch::Tag $GITHUB_REF_NAME says $tag_version but src/Pakt.Mcp/Pakt.Mcp.csproj says $version. Update Version in the project file and .mcp/server.json, or tag mcp-v$version."
+              exit 1
+            fi
+          else
+            echo "Started by hand: publishing the project version $version."
+          fi
+
+      - name: Test planner
+        run: dotnet test tests/Pakt.Planning.Tests -c Release
+
+      - name: Test MCP server
+        run: dotnet test tests/Pakt.Mcp.Tests -c Release
+
+      - name: Pack
+        run: dotnet pack src/Pakt.Mcp -c Release -o artifacts
+
+      - name: Push to NuGet
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

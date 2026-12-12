@@ -10,27 +10,22 @@ göre hangi 4 kutu ölçüsünü stokta tutmalıyım?" gibi sorular sorar. Claud
 
 ## Kurulum
 
-Bilgisayarda .NET 10 Runtime kurulu olmalı; paketi kaynak koddan derlemek için .NET 10 SDK gerekir. Sunucu yalnız sizin
-bilgisayarınızda çalışır: internete bağlanmaz, hiçbir şeyi kaydetmez.
-
-Paket henüz NuGet'te yayımlanmadı; ne zaman yayımlanacağına Mert karar verir. O zamana kadar paket kaynak koddan derlenir:
-
-```bash
-dotnet pack src/Pakt.Mcp -c Release -o ./artifacts
-```
+Bilgisayarda .NET 10 SDK kurulu olmalı (`dnx` ve `dotnet tool` komutları onunla gelir). Sunucu yalnız sizin bilgisayarınızda
+çalışır: internete bağlanmaz, hiçbir şeyi kaydetmez. Paketin NuGet adı `Pakt.Mcp`'dir; `McpServer` paket türünü taşıdığı
+için NuGet onu MCP sunucusu olarak tanır.
 
 ### Claude Code
 
-Kurmadan, `dnx` ile çalıştırmak için (paket her açılışta yerel klasörden yüklenir):
+Kurmadan, `dnx` ile (paket ilk çalıştırmada NuGet'ten indirilir):
 
 ```bash
-claude mcp add pakt -- dnx Pakt.Mcp --add-source /tam/yol/Pakt/artifacts --yes
+claude mcp add pakt -- dnx Pakt.Mcp --yes
 ```
 
 Ya da .NET aracı (dotnet tool) olarak kurup komut adıyla:
 
 ```bash
-dotnet tool install --global Pakt.Mcp --add-source ./artifacts
+dotnet tool install -g Pakt.Mcp
 claude mcp add pakt -- pakt-mcp
 ```
 
@@ -45,7 +40,7 @@ Sunucunun bütün projelerinizde görünmesini istiyorsanız komutu `claude mcp 
   "mcpServers": {
     "pakt": {
       "command": "dnx",
-      "args": ["Pakt.Mcp", "--add-source", "/tam/yol/Pakt/artifacts", "--yes"]
+      "args": ["Pakt.Mcp", "--yes"]
     }
   }
 }
@@ -55,8 +50,21 @@ Sunucunun bütün projelerinizde görünmesini istiyorsanız komutu `claude mcp 
 zaman görmez; komut bulunamazsa tam yolunu yazın (`~/.dotnet/tools/pakt-mcp`, Windows'ta
 `%USERPROFILE%\.dotnet\tools\pakt-mcp.exe`).
 
-Paket NuGet'e yayımlandıktan sonra `--add-source` kısmına gerek kalmaz: `dnx Pakt.Mcp --yes`. Paket buna hazırdır; NuGet'in MCP
-sunucularını tanıması için gereken `McpServer` paket türünü ve `.mcp/server.json` dosyasını içerir.
+### Kaynak koddan
+
+Paketi kendiniz derlemek isterseniz:
+
+```bash
+dotnet pack src/Pakt.Mcp -c Release -o ./artifacts
+claude mcp add pakt -- dnx Pakt.Mcp --add-source /tam/yol/Pakt/artifacts --yes
+```
+
+### Yayın
+
+Paket NuGet'e `.github/workflows/nuget.yml` ile gönderilir: `mcp-v1.0.0` gibi bir etiket push edildiğinde (ya da Actions
+sekmesinden elle) testler çalışır, etiketteki sürümün proje dosyasındakiyle aynı olduğu denetlenir, paket derlenip NuGet'e
+gönderilir. API anahtarı `NUGET_API_KEY` adlı repo sırrında durur; sır yoksa iş açık bir hatayla durur. Sürüm yükseltirken
+`Pakt.Mcp.csproj` ve `.mcp/server.json` birlikte değişir (bir test ikisinin aynı olduğunu denetler).
 
 ## Araçlar
 
