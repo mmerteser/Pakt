@@ -217,3 +217,29 @@ for (const scheme of ['dark', 'light'] as const) {
     await context.close();
   });
 }
+
+// Number fields must show four digits uncut at every width, including the two-column layout
+// where the input panel is narrow and a side panel of about 720 px.
+for (const width of [720, 900, 1040, 1200, 1300]) {
+  test(`number fields show four digits at ${width} px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop widths');
+    await page.setViewportSize({ width, height: 900 });
+    await openSample(page);
+    await expect(page.locator('app-num input').first()).toBeVisible();
+
+    const clipped = await page.locator('app-num input').evaluateAll((inputs) =>
+      (inputs as HTMLInputElement[])
+        .map((input) => {
+          // Measure with a four-digit value without firing input events, then put the value back.
+          const value = input.value;
+          input.value = '8888';
+          const cut = input.scrollWidth > input.clientWidth;
+          input.value = value;
+          return cut ? input.getAttribute('aria-label') : null;
+        })
+        .filter((label) => label !== null),
+    );
+
+    expect(clipped).toEqual([]);
+  });
+}

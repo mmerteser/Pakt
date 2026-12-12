@@ -9,7 +9,10 @@
   margin-bottom: 14px;
 }
 
+/* Rows lay themselves out by the width of their panel, not of the window: in the two-column layout the
+   panel is narrow on a wide screen. */
 .rows {
+  container: rows / inline-size;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -33,9 +36,10 @@
   min-width: 0;
 }
 
+/* 4.25rem keeps four digits readable in the monospace font with the input's padding. */
 .dims {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(4.25rem, 1fr));
   gap: 6px;
 }
 

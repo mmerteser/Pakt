@@ -34,23 +34,12 @@
   flex: none;
 }
 
-@media (min-width: 560px) {
+@container rows (min-width: 520px) {
   .box {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(13.5rem, 1fr) minmax(13.5rem, 1fr) auto;
     grid-template-areas:
       'name name remove'
       'inner outer outer'
-      'tare max max'
-      'usual usual usual';
-  }
-}
-
-@media (min-width: 1040px) {
-  .box {
-    grid-template-areas:
-      'name name remove'
-      'inner inner inner'
-      'outer outer outer'
       'tare max max'
       'usual usual usual';
   }

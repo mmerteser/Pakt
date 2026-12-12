@@ -131,3 +131,13 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
 - 1000 × 30 ölçümü yeniden (aynı yöntem, üç ayrı süreç): seri 670, 616, 663 ms; 4 iş parçacığıyla 128, 142, 124 ms; 17 220 çağrı,
   plan iki ayarda aynı (toplam 14 491).
 - Testler: motor 47, planlayıcı 41, MCP 41; hepsi yeşil. `dotnet pack` çıktısı 1 575 270 bayt.
+
+## 2026-12-12 · Pakt · ara genişliklerde sayı kutuları
+
+- Orkestratörün yayın öncesi kontrolü: 1200 px'te iki sütunlu düzende "Sipariş" kartı daralınca ölçü kutuları rakamları
+  kesiyordu. Satır düzeni pencere genişliğine (`@media`) bakıyordu, kartın genişliğine değil.
+- Düzeltme: satırlar container query ile kartın genişliğine göre diziliyor (ürün 620 px, kutu 520 px eşiği); ölçü
+  sütunları en az 4,25rem, bu da mono yazıda dört haneye yetiyor.
+- Yeni E2E kontrolü 720, 900, 1040, 1200 ve 1300 px'te her sayı kutusuna olay tetiklemeden "8888" yazıp
+  `scrollWidth ≤ clientWidth` denetliyor. Eski derlemede 1040, 1200 ve 1300 px'te düştü (her birinde 14 kutu), yenisinde
+  geçiyor. Playwright: 27 koşu yeşil, 9'u bilerek tek projede.
