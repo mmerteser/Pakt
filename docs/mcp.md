@@ -62,14 +62,14 @@ sunucularını tanıması için gereken `McpServer` paket türünü ve `.mcp/ser
 
 Bütün ölçüler **milimetre (mm)**, bütün ağırlıklar **gram (g)** ve tam sayıdır. Kullanıcı cm ya da kg verirse, araç
 açıklamaları Claude'a nasıl çevireceğini söyler (cm × 10, kg × 1000). Desi = dış ölçülere göre en × boy × yükseklik (cm) / bölen;
-ücrete esas ağırlık = desi ile brüt kilogramdan büyük olanı. Bölen (varsayılan 3000) ve yuvarlama (`up_to_whole`: bir üst tam
+ücretlendirilen ağırlık = desi ile brüt kilogramdan büyük olanı. Bölen (varsayılan 3000) ve yuvarlama (`up_to_whole`: bir üst tam
 sayıya, `up_to_half`: bir üst buçuğa, `none`: yuvarlamadan) her araçta ayarlanabilir. Pakt hiçbir gerçek kargo firmasının
 tarifesini bilmez ve öyle bir iddiası yoktur.
 
 | Araç | Ne yapar | Başlıca girdiler |
 | --- | --- | --- |
-| `calculate_desi` | Tek bir kolinin desisini, kilosunu ve ücrete esas ağırlığını bulur; hesabı adım adım da yazar. | dış ölçüler (mm), brüt ağırlık (g) |
-| `pack_order` | Bir siparişi, ücrete esas ağırlığı en düşük olacak kutuya ya da kutulara yerleştirir. Her kutunun içinde ne olduğunu, desisini, kilosunu ve doluluk oranını verir; sığmayan ürünleri nedeniyle listeler. İstenirse her ürünün kutu içindeki konumunu (x/y/z) da verir. | `items`, `boxes` (verilmezse örnek kutular) |
+| `calculate_desi` | Tek bir kolinin desisini, kilosunu ve ücretlendirilen ağırlığını bulur; hesabı adım adım da yazar. | dış ölçüler (mm), brüt ağırlık (g) |
+| `pack_order` | Bir siparişi, ücretlendirilen ağırlığı en düşük olacak kutuya ya da kutulara yerleştirir. Her kutunun içinde ne olduğunu, desisini, kilosunu ve doluluk oranını verir; sığmayan ürünleri nedeniyle listeler. İstenirse her ürünün kutu içindeki konumunu (x/y/z) da verir. | `items`, `boxes` (verilmezse örnek kutular) |
 | `compare_boxes` | Siparişi her kutu ölçüsüne ayrı ayrı yerleştirir, kutuları ucuzdan pahalıya sıralar ve en uygun kutuyla farkını gösterir. Farklı ölçüler birlikte kullanılırsa ne olacağını da ekler. | `items`, `boxes` |
 | `recommend_box_set` | Sipariş geçmişine bakarak stokta tutulacak k farklı kutu ölçüsünü seçer. Her siparişin hangi kutuyla gönderileceğini, hiçbir kutuya sığmayan siparişleri ve şu an kullandığınız kutulara göre ne kadar kazandıracağını gösterir. | `boxCount`, `history` ya da `historyFile`; isteğe bağlı `candidateBoxes`, `currentBoxes` |
 
@@ -126,9 +126,9 @@ order_id;product;length_mm;width_mm;height_mm;weight_g;quantity
 `Pakt.Planning.BoxSetPlanner` motoru yalnız `IPacker` arayüzü üzerinden kullanır, motorun koduna dokunmaz.
 
 1. **Maliyet tablosu.** Her sipariş, aday kutuların her birine ayrı ayrı yerleştirilir (gerekirse aynı ölçüden birden fazla
-   kutu kullanılabilir). Tablonun her hücresinde ya toplam ücrete esas ağırlık ya da "sığmaz" yazar.
+   kutu kullanılabilir). Tablonun her hücresinde ya toplam ücretlendirilen ağırlık ya da "sığmaz" yazar.
 2. **Değerlendirme.** Bir kutu seti seçildiğinde her sipariş bu setteki en ucuz kutuya gider. Setler önce hiçbir kutuya
-   sığmayan sipariş sayısına, eşitse toplam ücrete esas ağırlığa göre karşılaştırılır.
+   sığmayan sipariş sayısına, eşitse toplam ücretlendirilen ağırlığa göre karşılaştırılır.
 3. **Seçim.** Önce açgözlü (greedy) bir başlangıç yapılır: k kez, sonucu en çok iyileştiren aday sete eklenir. Ardından yerel
    iyileştirme: setteki bir kutuyu setin dışındaki biriyle değiştirmek sonucu iyileştiriyorsa değiştirilir; iyileştirme
    kalmayana kadar sürer.
@@ -163,7 +163,7 @@ aday kutu, k = 4. 30 000 sipariş-kutu çiftinin 12 780'i motor çağrılmadan e
   ölçüden birkaç kutuya). `pack_order` ise farklı ölçüleri birlikte kullanabilir.
 - Üretilen aday kutuların darası bilinmez, 0 alınır; karton kalınlığı bir varsayımdır.
 - Sipariş geçmişi en çok 20 000 sipariş, aday kutu en çok 100, k en çok 20 olabilir.
-- Kutunun satın alma fiyatı (`UnitCost`) ve stok sınırları planlamaya girmez; tek ölçüt ücrete esas ağırlıktır.
+- Kutunun satın alma fiyatı (`UnitCost`) ve stok sınırları planlamaya girmez; tek ölçüt ücretlendirilen ağırlıktır.
 - Desi bölenini ve yuvarlamayı kullanıcı belirler; Pakt'ın hesabı bir kargo firmasının tarifesi yerine geçmez.
 
 ## Örnek konuşma
@@ -306,7 +306,7 @@ her kenarda 1 cm büyük.
 ```
 
 Elle kontrol: K1'in dış ölçüsü 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; brüt ağırlık 2 × 350 + 200 + 500 + 180 (dara)
-= 1580 g → 2 kg. Ücrete esas ağırlık 3.
+= 1580 g → 2 kg. Ücretlendirilen ağırlık 3.
 
 ### "Daha büyük bir kutuya koysam ne kadar fark eder?"
 

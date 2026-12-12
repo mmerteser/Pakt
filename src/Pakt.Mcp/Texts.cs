@@ -25,7 +25,7 @@ internal static class Texts
         2. recommend_box_set aracıyla stokta tutmam gereken {boxCount} farklı kutu ölçüsünü bul (desi böleni {divisor}).
            Şu an kullandığım kutuları söylediysem onları currentBoxes olarak ver ve ne kadar kazanacağımı göster.
         3. Sonucu bir tabloyla özetle: önerilen kutular (iç ölçü, mm), her kutuyla gönderilecek sipariş sayısı,
-           toplam ücrete esas ağırlık ve şu an kullandığım kutulara göre fark.
+           toplam ücretlendirilen ağırlık ve şu an kullandığım kutulara göre fark.
         4. Hiçbir kutuya sığmayan siparişleri ayrıca listele.
         5. Rakamları yalnız araçların çıktısından al; bir şeyi tahmin ettiysen bunu açıkça söyle.
         """;

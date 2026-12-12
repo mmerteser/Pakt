@@ -10,11 +10,16 @@
     <ToolCommandName>pakt-mcp</ToolCommandName>
     <PackageType>McpServer</PackageType>
 
+    <!-- Package metadata. Keep Version and PackageId in step with .mcp/server.json (a test checks it). -->
     <PackageId>Pakt.Mcp</PackageId>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
     <Authors>Mert Eser</Authors>
     <Description>MCP server for Pakt: finds the box with the lowest chargeable weight (desi or kg, whichever is larger) for an order, compares boxes and plans which box sizes to stock.</Description>
-    <PackageTags>mcp;mcp-server;packing;bin-packing;desi;shipping</PackageTags>
+    <PackageTags>mcp;desi;kargo;packing;dotnet-tool</PackageTags>
+    <PackageProjectUrl>https://github.com/mmerteser/Pakt/blob/main/docs/mcp.md</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mmerteser/Pakt</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <!-- License: left empty on purpose until Mert decides. -->
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 

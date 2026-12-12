@@ -157,6 +157,15 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
 - Ders: arayüz metni İngilizce düşünülüp çevrilmemeli; önce kullanıcının bu işi nasıl anlattığına bakılmalı.
 - Mert'in kararıyla "ücretlendirilen ağırlık" olduğu gibi kaldı; önerilen "ücrete esas ağırlık" uygulanmadı.
 
+## 2026-12-12 · Pakt MCP · Türkçe metinler ve 1.0.0 paketi
+
+- Mert'in geri bildirimiyle sunucunun Türkçe metinleri (`Texts.cs`), `docs/mcp.md`, NuGet sayfası ve bu günlükteki Pakt MCP
+  bölümleri, satıcının ve kargocunun kullandığı dille yeniden yazıldı: "en × boy × yükseklik", "sığmayan ürünler", "kutu ölçüsü",
+  "stokta tutmak" gibi. Mert'in kararıyla "ücretlendirilen ağırlık" olduğu gibi kaldı.
+- Paket NuGet yayınına hazırlandı: sürüm 1.0.0, etiketler, proje ve depo adresleri; `.mcp/server.json`'daki sürüm ve paket adı
+  aynı. İkisinin birbirinden ayrılmadığını yeni bir test denetliyor. Lisans alanı Mert'in kararını bekliyor.
+- Testler: motor 47, planlayıcı 41, MCP 43; hepsi geçti.
+
 ## 2026-12-12 · Pakt · GitHub Pages
 
 - Mert'in kararı: repo herkese açılacak, web uygulaması GitHub Pages'ten https://mmerteser.github.io/Pakt/ adresinde yayınlanacak.

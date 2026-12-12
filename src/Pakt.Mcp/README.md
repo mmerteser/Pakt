@@ -7,7 +7,7 @@ integer grams; the desi divisor and rounding are settings, not any real carrier'
 
 ---
 
-Pakt MCP, bir siparişteki ürünleri satıcının kutularına yerleştirir ve **ücrete esas ağırlığı** (desi ile kilodan büyük olanı)
+Pakt MCP, bir siparişteki ürünleri satıcının kutularına yerleştirir ve **ücretlendirilen ağırlığı** (desi ile kilodan büyük olanı)
 en düşük olan seçeneği bulur. Claude'a dört araç (tool), bir kaynak (resource) ve bir hazır komut (prompt) sunar.
 
 ## Kurulum
@@ -35,7 +35,7 @@ Claude Desktop (`claude_desktop_config.json`):
 
 | Araç | Ne yapar |
 | --- | --- |
-| `calculate_desi` | Tek bir koli için desi, kilo ve ücrete esas ağırlık; hesabı adım adım yazar. |
+| `calculate_desi` | Tek bir koli için desi, kilo ve ücretlendirilen ağırlık; hesabı adım adım yazar. |
 | `pack_order` | Bir sipariş için en ucuz kutu ya da kutular, her kutunun içeriği ve doluluk oranı; istenirse ürünlerin kutu içindeki konumları. |
 | `compare_boxes` | Siparişi her kutu ölçüsüne ayrı ayrı yerleştirir; kutuları sıralar ve en uygun kutuyla farkı gösterir. |
 | `recommend_box_set` | Sipariş geçmişine (CSV ya da JSON) bakarak stokta tutulacak k farklı kutu ölçüsünü seçer; siparişlerin hangi kutuyla gideceğini ve şu an kullanılan kutulara göre kazancı gösterir. |
