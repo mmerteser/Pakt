@@ -93,9 +93,9 @@ npm run e2e
 Pakt, Mert Eser'in yönettiği iki Claude Code oturumuyla tek günde (2026-12-12) yapıldı: bu oturum motor, WebAssembly
 ve web; ikinci oturum MCP sunucusu. Ayrıntılı günlük: [`docs/gunluk.md`](docs/gunluk.md).
 
-- **Ölçülenler:** 45 .NET testi (16 elle hesaplanmış vaka, 4 FsCheck özelliği her koşuda 300'er rastgele sipariş,
-  doğrulama, JSON köprüsü, desi); 13 Playwright senaryosu masaüstü ve telefonda (22 koşu), iki temada axe WCAG 2.1 AA.
-  50 birim ve 10 kutu tipi: yerelde 4–5 ms; tarayıcıda (Web Worker, WebAssembly yorumlayıcı) ısınma sonrası ilk çağrı
+- **Ölçülenler:** 47 .NET testi (16 elle hesaplanmış vaka, 4 FsCheck özelliği her koşuda 300'er rastgele sipariş,
+  doğrulama, JSON köprüsü, desi, paralel çağrı); 13 Playwright senaryosu masaüstü ve telefonda (22 koşu), iki temada axe WCAG 2.1 AA.
+  50 birim ve 10 kutu tipi: yerelde yaklaşık 3 ms, 5 birim ve 1 kutu tipi 0,05 ms; tarayıcıda (Web Worker, WebAssembly yorumlayıcı) ısınma sonrası ilk çağrı
   200 ms, sonrakiler 60–145 ms. İlk yük ~61 KB sıkıştırılmış JavaScript ve CSS; 3D parçası ~120 KB, motor 1102 KB.
 - **Yapay zekânın hızlandırdığı yer:** sezgiselin iskeleti, JSON köprüsü, worker yükleyicisi, bileşenler ve testlerin
   çoğu ilk denemede çalıştı.

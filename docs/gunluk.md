@@ -63,3 +63,15 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   gerekenler: telefonda tek sütunlu ızgara içeriğe göre genişleyip sayfayı yana taşırdı (`minmax(0, 1fr)`); ürün
   satırında ad alanı sıfıra çöktü; axe, kutu listesindeki yanlış `radiogroup` rolünü ve açık temada üst üste binen
   zemin tonlarındaki düşük etiket kontrastını yakaladı; ilk paylaşım testi hesap bitmeden toplamı okuyordu.
+
+## 2026-12-12 · Pakt · planlayıcı için ölçüm ve hızlı yol
+
+- Orkestratörün isteğiyle iki ölçüm (bu konteyner, 4 çekirdek, .NET 10 Release, 50 ısınma + 200 koşu ortalaması, üç tekrar):
+  - 50 birim × 10 kutu tipi: paket başına 2,8–3,0 ms.
+  - 5 birim × 1 kutu tipi: paket başına 0,05 ms. Tek kutu tipinde karma arama ile o tipin alternatifi aynı iş olduğundan
+    artık bir kez yapılıyor; bu vaka 0,09 ms'den 0,05 ms'ye indi.
+- Sığmayacağı belli birimler zaten erken eleniyor: tek başına hiçbir kutuya sığmayan ya da ağır gelen birim aramaya hiç
+  girmez; doldurmada hacmi ya da ağırlığı kalan yeri aşan birim geometriye bakılmadan geçilir; aynı satırın reddedilen
+  biriminden sonrakiler yeniden denenmez.
+- `Packer` durumsuzdur (yalnız salt okunur ışın genişliği); her doldurma kendi nesnesini kurar. Tek bir örneği 32 paralel
+  çağrıyla paylaşan test aynı sonucu doğrular. Test sayısı 47.

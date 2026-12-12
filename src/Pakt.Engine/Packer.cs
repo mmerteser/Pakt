@@ -47,6 +47,15 @@ public sealed class Packer : IPacker
             .Select(box => (Box: box, Outcome: Solve(units, [box], request.Carrier, options, _beamWidth)))
             .ToArray();
 
+        // With one box type the mixed search is that type's alternative; no need to run it twice.
+        if (alternatives.Length == 1)
+        {
+            return alternatives[0].Outcome.Result with
+            {
+                Alternatives = [new PackAlternative(alternatives[0].Box.Id, alternatives[0].Outcome.Result)],
+            };
+        }
+
         // The mixed search may miss a packing that uses one box type only; taking the best of both
         // guarantees the recommendation is never worse than any single box type.
         var best = alternatives

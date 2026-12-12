@@ -29,4 +29,13 @@ internal static class Scenarios
 
         return new PackRequest(items, boxes, new CarrierRule("standard", "Standard"));
     }
+
+    /// <summary>The planner's typical call: a small order against one candidate box.</summary>
+    public static PackRequest FiveUnitsOneBox() => new(
+        [
+            new("mug", "Mug", new Size(120, 90, 100), 350, 3),
+            new("book", "Book", new Size(210, 150, 20), 250, 2),
+        ],
+        [new BoxType("box", "Box", new Size(300, 220, 150), new Size(310, 230, 160), 200, 20000)],
+        new CarrierRule("standard", "Standard"));
 }
