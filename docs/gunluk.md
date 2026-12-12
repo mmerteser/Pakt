@@ -27,3 +27,20 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   yer: özellik testi ilk koşuda gerçek bir hata buldu. Öneri ile alternatifler karşılaştırılırken "kutuya hiç sığmayan"
   ve "kutu sınırı yüzünden kalan" birimler ayrı sayılıyordu; aynı sayıda yerleşmemiş birimi olan daha pahalı bir çözüm
   seçilebiliyordu. Karşılaştırma yerleşmemiş birimlerin toplamına göre yapılacak şekilde düzeltildi.
+
+## 2026-12-12 · Pakt · 2. kilometre taşı: WebAssembly köprüsü
+
+- `Pakt.Engine.Json`: System.Text.Json kaynak üreteciyle `EngineJson` (camelCase, enum'lar metin, `volumeMm3` yazılmaz)
+  ve `JsonBridge` (`Pack`, `CalculateDesi`; JSON alır, `{"result"}` ya da `{"error"}` verir, hiç fırlatmaz).
+  Köprü motor projesinde durduğu için testlenebilir; `Pakt.Engine.Wasm` yalnız iki `[JSExport]` satırıdır.
+- Testler: 45 (köprü için 7 yeni).
+- Paket boyutu (`dotnet publish`, trim tam, ölçüm `web/scripts/build-engine.mjs` çıktısı): 3623 KB ham, **1102 KB Brotli**.
+  AOT ile denendi: 2.2 MB Brotli.
+- Tarayıcı süresi (Playwright Chromium, headless, bu konteyner; Web Worker içinde, 50 birim / 10 kutu senaryosu):
+  - Yorumlayıcı: ısınma çağrısından sonraki ilk gerçek çağrı 205 ms, sonraki çağrılar 60–145 ms. Isınmasız ilk çağrı 564 ms.
+  - AOT: ısınmadan sonra ilk çağrı 101 ms, sonra 24–48 ms.
+  - Karar: yorumlayıcı. 300 ms hedefi ısınmayla karşılanıyor, indirme yarı yarıya küçük. İşçi yüklenince tek birimlik
+    bir siparişle motoru ısıtıyor.
+- Not: 1. taştaki "paket başına 15–20 ms" JIT'in ısınmadığı ölçümdü; 50 ısınma koşusundan sonra yerel süre 3,9 ms.
+- Yapay zekânın hızlandırdığı yer: kaynak üreteci ayarları ve işçi yükleyicisi ilk denemede çalıştı. Düzeltme: seçenek
+  nesnesine bağlanan bir bağlam (context) seçenekleri salt okunur yapıp tip başlatıcısını düşürdü; test yakaladı.
