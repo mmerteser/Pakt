@@ -10,12 +10,12 @@ Uzunluklar milimetre, ağırlıklar gram, hepsi tam sayı. Geometri böylece kes
 
 - Desi = U(cm) × G(cm) × Y(cm) / bölen. Bölen ve yuvarlama `CarrierRule`'dadır. Varsayılan: 3000, tam sayıya yukarı.
 - Desi kutunun **dış** ölçüsünden, yerleşim **iç** ölçüsünden hesaplanır.
-- Ücretlendirilen ağırlık = max(desi, brüt kg). Brüt ağırlık = ürünler + kutunun darası.
+- Ücrete esas ağırlık = max(desi, brüt kg). Brüt ağırlık = ürünler + kutunun darası.
 - Pakt hiçbir gerçek kargo firmasının kuralını iddia etmez; bölen ve yuvarlama kullanıcı ayarıdır.
 
 ## Paketleme
 
-- `IPacker.Pack` toplam ücretlendirilen ağırlığı en aza indiren yerleşimi döndürür. Eşitlikte daha az kutu, sonra daha
+- `IPacker.Pack` toplam ücrete esas ağırlığı en aza indiren yerleşimi döndürür. Eşitlikte daha az kutu, sonra daha
   yüksek doluluk kazanır. Her şeyden önce gelen ölçüt yerleştirilemeyen birim sayısıdır: boş sonuç (0 desi) birimleri
   dışarıda bırakarak "kazanamaz".
 - Deterministiktir: aynı istek her zaman aynı sonucu verir (rastgelelik gerekiyorsa sabit tohumla).

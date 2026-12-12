@@ -20,7 +20,7 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   kötü değil" koşullarını denetler.
 - Performans (bu konteyner, 4 çekirdek, .NET 10 Release, JIT): 50 birim, 8 satır, 10 kutu tipi senaryosu paket başına
   15–20 ms. Tarayıcıdaki WebAssembly ölçümü 2. kilometre taşında.
-- Işın genişliği: aynı rastgele sipariş örneğinde genişlik 1, 4 ve 16 için toplam ücretlendirilen ağırlık 11765,
+- Işın genişliği: aynı rastgele sipariş örneğinde genişlik 1, 4 ve 16 için toplam ücrete esas ağırlık 11765,
   11656 ve 11573 (genişlik 1'e göre %0,9 ve %1,6 iyileşme). Genişlik 4 başlangıç seçimi; WebAssembly süresi ölçülünce
   gözden geçirilecek.
 - Yapay zekânın hızlandırdığı yer: sezgiselin iskeleti ve testlerin büyük kısmı ilk denemede derlendi. Düzeltme gereken
@@ -101,7 +101,7 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
 - CI (`ci.yml`): .NET build + test, `wasm-tools` kurulumu, WASM publish, alt yol için Angular build, E2E. İlk koşuda
   iki iş de yeşil.
 - Sezgisel düzeltmesi: ekranda defterlerin boşluklarda dik durduğu görülünce yerleşim kuralı "ilk uyan nokta" yerine
-  "üst yüzü en alçakta kalan nokta ve yönelim" yapıldı. Sabit tohumlu 50 rastgele siparişte toplam ücretlendirilen
+  "üst yüzü en alçakta kalan nokta ve yönelim" yapıldı. Sabit tohumlu 50 rastgele siparişte toplam ücrete esas
   ağırlık 1256,67'den 1247,30'a, yerleşmeyen birim 280'den 279'a indi; 50 birimlik senaryo yerelde 4–5 ms, tarayıcıda
   ısınma sonrası ilk çağrı 200 ms ile aynı kaldı.
 - Yapay zekânın hızlandırdığı yer: bileşenler, worker köprüsü ve testler kısa sürede çalışır hâle geldi. Düzeltme
@@ -141,3 +141,12 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
 - Yeni E2E kontrolü 720, 900, 1040, 1200 ve 1300 px'te her sayı kutusuna olay tetiklemeden "8888" yazıp
   `scrollWidth ≤ clientWidth` denetliyor. Eski derlemede 1040, 1200 ve 1300 px'te düştü (her birinde 14 kutu), yenisinde
   geçiyor. Playwright: 27 koşu yeşil, 9'u bilerek tek projede.
+
+## 2026-12-12 · Pakt · arayüz Türkçesi
+
+- Mert'in geri bildirimi: arayüz metinleri İngilizceden düz çevrilmiş gibi okunuyordu. `tr.ts`'teki bütün metinler,
+  `index.html`, örnek koli adları ve README'nin Türkçe kısmı, satıcının ve kargocunun kullandığı Türkçeyle yeniden
+  yazıldı. Başlıcaları: "ücretlendirilen ağırlık" → "ücrete esas ağırlık", "kutu" → "koli" (kargoya verilen karton
+  kutunun sektördeki adı), "U × G × Y" → "E × B × Y" (yalnız etiket; motorun alanları ve sırası aynı, desi sıradan
+  etkilenmez), "Kargo kuralı" → "Desi hesabı", "Yerleşmeyen" → "Sığmayan", "Tablodan yapıştır" → "Excel’den yapıştır".
+- Ders: arayüz metni İngilizce düşünülüp çevrilmemeli; önce kullanıcının bu işi nasıl anlattığına bakılmalı.

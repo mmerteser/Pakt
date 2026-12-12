@@ -81,10 +81,10 @@ test('the copy button puts the share link on the clipboard', async ({ page, cont
 test('products can be pasted from a spreadsheet', async ({ page }) => {
   await openSample(page);
 
-  await page.getByRole('button', { name: 'Tablodan yapıştır' }).click();
-  await page.getByTestId('paste-text').fill('Ürün\tU\tG\tY\tkg\tadet\nKitap\t24\t17\t3\t0,6\t2\nŞişe\t8\t8\t30\t1,2\t1\tevet');
-  await expect(page.getByText('2 ürün okunacak.')).toBeVisible();
-  await page.getByRole('button', { name: 'Siparişi bunlarla değiştir' }).click();
+  await page.getByRole('button', { name: /^Excel.den yapıştır$/ }).click();
+  await page.getByTestId('paste-text').fill('Ürün\tE\tB\tY\tkg\tadet\nKitap\t24\t17\t3\t0,6\t2\nŞişe\t8\t8\t30\t1,2\t1\tevet');
+  await expect(page.getByText('2 ürün eklenecek.')).toBeVisible();
+  await page.getByRole('button', { name: 'Siparişin yerine koy' }).click();
 
   const names = page.getByTestId('items').getByRole('textbox', { name: /^Ürün \d$/ });
   await expect(names).toHaveCount(2);
@@ -95,10 +95,10 @@ test('products can be pasted from a spreadsheet', async ({ page }) => {
 test('a product larger than every box is reported', async ({ page }) => {
   await openSample(page);
 
-  await page.getByRole('textbox', { name: 'Seramik kupa, uzunluk (cm)' }).fill('120');
+  await page.getByRole('textbox', { name: 'Seramik kupa, en (cm)' }).fill('120');
 
-  await expect(page.getByText('Yerleşmeyen ürünler')).toBeVisible();
-  await expect(page.getByText('Hiçbir kutuya sığmıyor.').first()).toBeVisible();
+  await expect(page.getByText('Sığmayan ürünler')).toBeVisible();
+  await expect(page.getByText('Hiçbir koliye sığmıyor.').first()).toBeVisible();
 });
 
 test('the packing plays step by step', async ({ page }) => {
@@ -107,9 +107,9 @@ test('the packing plays step by step', async ({ page }) => {
   const total = Number(await slider.getAttribute('max'));
   expect(total).toBeGreaterThan(0);
 
-  await page.getByRole('button', { name: 'Baştan' }).click();
+  await page.getByRole('button', { name: 'Başa dön' }).click();
   await expect(slider).toHaveValue('0');
-  await expect(page.getByText('Kutu boş.')).toBeVisible();
+  await expect(page.getByText('Koli boş.')).toBeVisible();
   await page.getByTestId('play').click();
   await expect(slider).toHaveValue(String(total), { timeout: total * 600 + 2000 });
 });
@@ -159,7 +159,7 @@ test('works with the keyboard alone', async ({ page, isMobile }) => {
   await expect(name).toBeFocused();
   await page.keyboard.type('Vazo');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('textbox', { name: 'Vazo, uzunluk (cm)' })).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Vazo, en (cm)' })).toBeFocused();
   await page.keyboard.type('5');
 
   // The usual box is a radio group; arrows move the choice.
@@ -209,7 +209,7 @@ for (const scheme of ['dark', 'light'] as const) {
     const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
     await openSample(page);
-    await page.getByRole('button', { name: 'Tablodan yapıştır' }).click();
+    await page.getByRole('button', { name: /^Excel.den yapıştır$/ }).click();
 
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
 
