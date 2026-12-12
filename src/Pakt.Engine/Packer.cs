@@ -189,6 +189,10 @@ public sealed class Packer : IPacker
     {
         public decimal Cost { get; } = Boxes.Sum(b => b.Chargeable);
 
+        public long LeftVolumeMm3 { get; } = Left.Sum(u => u.VolumeMm3);
+
+        public long LeftWeightGrams { get; } = Left.Sum(u => (long)u.WeightGrams);
+
         public double FillRatio { get; } = Boxes.Count == 0
             ? 0
             : (double)Boxes.Sum(b => b.ItemsVolumeMm3) / Boxes.Sum(b => b.Box.Inner.VolumeMm3);
@@ -282,8 +286,8 @@ public sealed class Packer : IPacker
         /// <summary>Cost so far plus a lower bound on what the remaining units will cost.</summary>
         private decimal Estimate(Solution s)
         {
-            var volume = s.Left.Sum(u => u.VolumeMm3) / (1000m * carrier.VolumetricDivisor);
-            var kilograms = s.Left.Sum(u => (long)u.WeightGrams) / 1000m;
+            var volume = s.LeftVolumeMm3 / (1000m * carrier.VolumetricDivisor);
+            var kilograms = s.LeftWeightGrams / 1000m;
             return s.Cost + Math.Max(_cheapestBox, Math.Max(volume, kilograms));
         }
     }

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- The engine compiled to WebAssembly for the browser. Published output lands in web/public/engine. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Pakt.Engine.Wasm</RootNamespace>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <!-- Only the bridge runs here: no culture data, no debugger, no stack-trace text in release. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <EventSourceSupport>false</EventSourceSupport>
+    <DebuggerSupport>false</DebuggerSupport>
+    <WasmEmitSymbolMap>false</WasmEmitSymbolMap>
+    <!-- The app ships its own loader in a Web Worker; no HTML page or fingerprinted boot file needed. -->
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <CompressionEnabled>true</CompressionEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Pakt.Engine\Pakt.Engine.csproj" />
+  </ItemGroup>
+</Project>
