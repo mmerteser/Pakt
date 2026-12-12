@@ -130,4 +130,4 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   değişmedi. Planlama bu koşuda 56 ms.
 - 1000 × 30 ölçümü yeniden (aynı yöntem, üç ayrı süreç): seri 670, 616, 663 ms; 4 iş parçacığıyla 128, 142, 124 ms; 17 220 çağrı,
   plan iki ayarda aynı (toplam 14 491).
-- Testler: motor 47, planlayıcı 41, MCP 41; hepsi yeşil.
+- Testler: motor 47, planlayıcı 41, MCP 41; hepsi yeşil. `dotnet pack` çıktısı 1 575 270 bayt.
