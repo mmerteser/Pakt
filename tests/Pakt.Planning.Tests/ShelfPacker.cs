@@ -13,11 +13,13 @@ namespace Pakt.Testing;
 /// </remarks>
 internal sealed class ShelfPacker : IPacker
 {
-    public int Calls { get; private set; }
+    private int _calls;
+
+    public int Calls => _calls;
 
     public PackResult Pack(PackRequest request)
     {
-        Calls++;
+        Interlocked.Increment(ref _calls);
         var options = request.Options ?? new PackOptions();
         var units = request.Items
             .SelectMany(static item => Enumerable.Range(1, item.Quantity).Select(n => (item, unit: n)))

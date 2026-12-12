@@ -47,12 +47,24 @@ public sealed record Savings(
     decimal SavedPercent);
 
 /// <summary>Numbers about the run itself.</summary>
+/// <param name="PackCalls">Calls that reached the packer.</param>
+/// <param name="SkippedImpossible">Order × box pairs ruled out without the packer: a unit is longer, or heavier, than the box allows.</param>
+/// <param name="ReusedDuplicates">Order × box pairs answered from an earlier order with the same contents.</param>
 public sealed record PlannerStats(
     int Orders,
     int Candidates,
     int PackCalls,
+    int SkippedImpossible,
+    int ReusedDuplicates,
     int SwapsApplied,
     TimeSpan Elapsed);
+
+/// <summary>How the planner runs.</summary>
+/// <param name="MaxDegreeOfParallelism">
+/// Orders packed at the same time. 1 (the default) calls the packer from one thread; raise it only for a packer that is
+/// thread-safe. Results are stored by position, so the plan is the same at any setting.
+/// </param>
+public sealed record PlannerOptions(int MaxDegreeOfParallelism = 1);
 
 public sealed record BoxSetPlan(
     BoxSetEvaluation Recommended,
@@ -77,12 +89,19 @@ public sealed record BoxSetPlan(
 /// size for one unchosen size whenever that improves the score, until no swap does.
 /// </para>
 /// <para>
+/// The packer is not called when the answer is known beforehand: a unit that is longer than the box in every allowed
+/// orientation, or heavier than the box may carry, rules the pair out; an order with the same contents as an earlier
+/// one reuses its row.
+/// </para>
+/// <para>
 /// Candidates are tried in their given order and ties keep the earlier one, so the plan is deterministic as long as
-/// the packer is. The packer is called from one thread.
+/// the packer is, at any degree of parallelism.
 /// </para>
 /// </remarks>
-public sealed class BoxSetPlanner(IPacker packer)
+public sealed class BoxSetPlanner(IPacker packer, PlannerOptions? plannerOptions = null)
 {
+    private readonly PlannerOptions _plannerOptions = plannerOptions ?? new PlannerOptions();
+
     private const int MaxSwapRounds = 10_000;
 
     public BoxSetPlan Plan(BoxSetPlanRequest request)
@@ -105,7 +124,8 @@ public sealed class BoxSetPlanner(IPacker packer)
 
         var stopwatch = Stopwatch.StartNew();
         var options = request.PackOptions ?? new PackOptions();
-        var table = CostTable.Build(packer, request.Orders, request.Candidates, request.Carrier, options);
+        var parallelism = Math.Max(1, _plannerOptions.MaxDegreeOfParallelism);
+        var table = CostTable.Build(packer, request.Orders, request.Candidates, request.Carrier, options, parallelism);
 
         var chosen = Greedy(table, Math.Min(request.BoxCount, request.Candidates.Count));
         var swaps = Improve(table, chosen);
@@ -115,11 +135,11 @@ public sealed class BoxSetPlanner(IPacker packer)
 
         BoxSetEvaluation? current = null;
         Savings? savings = null;
-        var packCalls = table.PackCalls;
+        var (packCalls, skipped, reused) = (table.PackCalls, table.Skipped, table.Reused);
         if (request.CurrentBoxes is { Count: > 0 } currentBoxes)
         {
-            var currentTable = CostTable.Build(packer, request.Orders, currentBoxes, request.Carrier, options);
-            packCalls += currentTable.PackCalls;
+            var currentTable = CostTable.Build(packer, request.Orders, currentBoxes, request.Carrier, options, parallelism);
+            (packCalls, skipped, reused) = (packCalls + currentTable.PackCalls, skipped + currentTable.Skipped, reused + currentTable.Reused);
             current = Evaluate(request.Orders, currentBoxes, currentTable, Enumerable.Range(0, currentBoxes.Count).ToList());
             savings = Compare(current, recommended);
         }
@@ -129,8 +149,11 @@ public sealed class BoxSetPlanner(IPacker packer)
             recommended,
             current,
             savings,
-            new PlannerStats(request.Orders.Count, request.Candidates.Count, packCalls, swaps, stopwatch.Elapsed));
+            new PlannerStats(request.Orders.Count, request.Candidates.Count, packCalls, skipped, reused, swaps, stopwatch.Elapsed));
     }
+
+    internal static bool MayFitForTests(BoxType box, IReadOnlyList<Item> items, PackOptions options) =>
+        CostTable.MayFit(box, items, options);
 
     private static List<int> Greedy(CostTable table, int k)
     {
@@ -264,15 +287,21 @@ public sealed class BoxSetPlanner(IPacker packer)
     {
         private readonly Cell[,] _cells;
 
-        private CostTable(Cell[,] cells, int packCalls)
+        private CostTable(Cell[,] cells, int packCalls, int skipped, int reused)
         {
             _cells = cells;
             PackCalls = packCalls;
+            Skipped = skipped;
+            Reused = reused;
         }
 
         public int CandidateCount => _cells.GetLength(1);
 
         public int PackCalls { get; }
+
+        public int Skipped { get; }
+
+        public int Reused { get; }
 
         public Cell this[int order, int candidate] => _cells[order, candidate];
 
@@ -281,24 +310,120 @@ public sealed class BoxSetPlanner(IPacker packer)
             IReadOnlyList<HistoricalOrder> orders,
             IReadOnlyList<BoxType> candidates,
             CarrierRule carrier,
-            PackOptions options)
+            PackOptions options,
+            int parallelism)
         {
             var cells = new Cell[orders.Count, candidates.Count];
-            var calls = 0;
+
+            // Orders with the same contents share one row: the first of them is packed, the rest copy it.
+            var firstWithSameContents = new int[orders.Count];
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
             for (var o = 0; o < orders.Count; o++)
             {
+                var key = ContentKey(orders[o]);
+                firstWithSameContents[o] = seen.TryAdd(key, o) ? o : seen[key];
+            }
+
+            var unique = Enumerable.Range(0, orders.Count).Where(o => firstWithSameContents[o] == o).ToArray();
+            var calls = new int[unique.Length];
+            var skipped = new int[unique.Length];
+
+            void Fill(int u)
+            {
+                var o = unique[u];
                 for (var c = 0; c < candidates.Count; c++)
                 {
+                    if (!MayFit(candidates[c], orders[o].Items, options))
+                    {
+                        cells[o, c] = new Cell(false, 0m, 0);
+                        skipped[u]++;
+                        continue;
+                    }
+
                     var result = packer.Pack(new PackRequest(orders[o].Items, [candidates[c]], carrier, options));
-                    calls++;
+                    calls[u]++;
                     cells[o, c] = result.Unplaced.Count == 0 && result.Boxes.Count > 0
                         ? new Cell(true, result.TotalChargeableWeight, result.Boxes.Count)
                         : new Cell(false, 0m, 0);
                 }
             }
 
-            return new CostTable(cells, calls);
+            if (parallelism > 1)
+            {
+                Parallel.For(0, unique.Length, new ParallelOptions { MaxDegreeOfParallelism = parallelism }, Fill);
+            }
+            else
+            {
+                for (var u = 0; u < unique.Length; u++)
+                {
+                    Fill(u);
+                }
+            }
+
+            var reused = 0;
+            for (var o = 0; o < orders.Count; o++)
+            {
+                if (firstWithSameContents[o] != o)
+                {
+                    for (var c = 0; c < candidates.Count; c++)
+                    {
+                        cells[o, c] = cells[firstWithSameContents[o], c];
+                    }
+
+                    reused += candidates.Count;
+                }
+            }
+
+            return new CostTable(cells, calls.Sum(), skipped.Sum(), reused);
         }
+
+        /// <summary>
+        /// False when some unit cannot go into the box in any allowed orientation, or alone weighs more than the box may
+        /// carry, or when the whole order must share one box and is larger or heavier than it. These pairs never fit.
+        /// </summary>
+        internal static bool MayFit(BoxType box, IReadOnlyList<Item> items, PackOptions options)
+        {
+            var inner = Sorted(box.Inner);
+            long volume = 0;
+            long weight = box.TareWeightGrams;
+            foreach (var item in items)
+            {
+                var fits = item.Orientation == Orientation.KeepUpright
+                    ? item.Size.HeightMm <= box.Inner.HeightMm && FootprintFits(item.Size, box.Inner)
+                    : Sorted(item.Size) is var s && s.A <= inner.A && s.B <= inner.B && s.C <= inner.C;
+                if (!fits || (box.MaxWeightGrams is { } max && box.TareWeightGrams + item.WeightGrams > max))
+                {
+                    return false;
+                }
+
+                volume += item.Size.VolumeMm3 * item.Quantity;
+                weight += (long)item.WeightGrams * item.Quantity;
+            }
+
+            return options.AllowMultipleBoxes
+                || (volume <= box.Inner.VolumeMm3 && (box.MaxWeightGrams is not { } limit || weight <= limit));
+        }
+
+        private static bool FootprintFits(Size item, Size inner)
+        {
+            var (a, b) = (Math.Max(item.LengthMm, item.WidthMm), Math.Min(item.LengthMm, item.WidthMm));
+            var (x, y) = (Math.Max(inner.LengthMm, inner.WidthMm), Math.Min(inner.LengthMm, inner.WidthMm));
+            return a <= x && b <= y;
+        }
+
+        private static (int A, int B, int C) Sorted(Size size)
+        {
+            int[] d = [size.LengthMm, size.WidthMm, size.HeightMm];
+            Array.Sort(d);
+            return (d[2], d[1], d[0]);
+        }
+
+        /// <summary>What decides packing: sizes, weights, quantities and orientation, in a fixed order. Ids and names do not.</summary>
+        private static string ContentKey(HistoricalOrder order) => string.Join(
+            ';',
+            order.Items
+                .Select(static i => $"{i.Size.LengthMm}x{i.Size.WidthMm}x{i.Size.HeightMm}/{i.WeightGrams}/{i.Quantity}/{(int)i.Orientation}")
+                .Order(StringComparer.Ordinal));
 
         /// <summary>The cheapest fitting candidate among <paramref name="chosen"/>, or -1. Ties keep the lower index.</summary>
         public int Cheapest(int order, List<int> chosen)

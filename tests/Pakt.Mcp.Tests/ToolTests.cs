@@ -226,7 +226,9 @@ public class ToolTests
         Assert.Equal(new SavingsResult(4, 36m, 16m, 20m, 55.6m), result.Savings);
         Assert.Equal(36m, result.Current!.TotalChargeableWeight);
         Assert.Null(result.OrderDetails);
-        Assert.Equal(20, result.PackCalls);   // 4 orders × 4 candidates + 4 orders × 1 current box
+        // 4 orders × 4 candidates + 4 × 1 current box = 20 pairs; 6 are ruled out by size alone (o2 → A; o3 → A, D;
+        // o4 → A, B, D), so the packer runs 14 times.
+        Assert.Equal(14, result.PackCalls);
     }
 
     [Fact]

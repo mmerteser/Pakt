@@ -179,9 +179,72 @@ public class BoxSetPlannerTests(ITestOutputHelper output)
         stopwatch.Stop();
 
         Assert.Equal(30, candidates.Count);
-        Assert.Equal(30_000, packer.Calls);
+        Assert.Equal(packer.Calls, plan.Stats.PackCalls);
+        Assert.Equal(30_000, plan.Stats.PackCalls + plan.Stats.SkippedImpossible + plan.Stats.ReusedDuplicates);
         Assert.Equal(4, plan.Recommended.Boxes.Count);
-        output.WriteLine($"1000 orders × {candidates.Count} candidates, k = 4, shelf test packer: {stopwatch.ElapsedMilliseconds} ms, {plan.Stats.SwapsApplied} swaps");
+        output.WriteLine($"1000 orders × {candidates.Count} candidates, k = 4, shelf test packer: {stopwatch.ElapsedMilliseconds} ms, " +
+            $"{plan.Stats.PackCalls} pack calls, {plan.Stats.SkippedImpossible} skipped, {plan.Stats.SwapsApplied} swaps");
+    }
+
+    [Fact]
+    public void Boxes_a_unit_cannot_enter_are_ruled_out_without_the_packer()
+    {
+        // o4 (290 × 290 × 100) cannot enter A, B or D in any orientation; o3 (190³) cannot enter A or D; o2 not A.
+        var packer = new ShelfPacker();
+
+        var plan = new BoxSetPlanner(packer).Plan(new BoxSetPlanRequest(NestedOrders, Nested, 2, Rule));
+
+        Assert.Equal((10, 6), (plan.Stats.PackCalls, plan.Stats.SkippedImpossible));
+        Assert.Equal(10, packer.Calls);
+        Assert.Equal(18m, plan.Recommended.TotalChargeableWeight);
+    }
+
+    [Fact]
+    public void Upright_units_and_weight_limits_rule_boxes_out_too()
+    {
+        var bottle = new Item("bottle", "bottle", new Size(80, 80, 250), 900, Orientation: Orientation.KeepUpright);
+        var lying = new BoxType("lying", "lying", new Size(300, 200, 100), new Size(300, 200, 100));
+        var light = new BoxType("light", "light", new Size(300, 300, 300), new Size(300, 300, 300), TareWeightGrams: 200, MaxWeightGrams: 1000);
+        var fine = new BoxType("fine", "fine", new Size(100, 100, 260), new Size(100, 100, 260));
+        var one = new PackOptions();
+
+        Assert.False(BoxSetPlanner.MayFitForTests(lying, [bottle], one));   // 250 mm tall, box is 100 mm
+        Assert.False(BoxSetPlanner.MayFitForTests(light, [bottle], one));   // 200 g tare + 900 g > 1000 g
+        Assert.True(BoxSetPlanner.MayFitForTests(fine, [bottle], one));
+        Assert.True(BoxSetPlanner.MayFitForTests(fine, [bottle with { Quantity = 3 }], one));
+        Assert.False(BoxSetPlanner.MayFitForTests(fine, [bottle with { Quantity = 3 }], new PackOptions(AllowMultipleBoxes: false)));
+    }
+
+    [Fact]
+    public void Orders_with_the_same_contents_are_packed_once()
+    {
+        // Same sizes, weights and quantities under other order ids and product names: one row is copied.
+        HistoricalOrder[] orders =
+        [
+            .. NestedOrders,
+            new("o1-again", [new Item("other", "other", new Size(90, 90, 90), 1500)]),
+        ];
+        var packer = new ShelfPacker();
+
+        var plan = new BoxSetPlanner(packer).Plan(new BoxSetPlanRequest(orders, Nested, 3, Rule));
+
+        Assert.Equal((10, 4), (plan.Stats.PackCalls, plan.Stats.ReusedDuplicates));
+        Assert.Equal(18m, plan.Recommended.TotalChargeableWeight);   // 16 + o1-again in D for 2
+    }
+
+    [Fact]
+    public void Parallel_packing_gives_the_same_plan()
+    {
+        var orders = RandomOrders(400, seed: 11);
+        var candidates = CandidateGrid.Generate(orders);
+        var request = new BoxSetPlanRequest(orders, candidates, 4, Rule);
+
+        var serial = new BoxSetPlanner(new ShelfPacker()).Plan(request);
+        var parallel = new BoxSetPlanner(new ShelfPacker(), new PlannerOptions(MaxDegreeOfParallelism: 4)).Plan(request);
+
+        Assert.Equal(serial.Recommended.Boxes, parallel.Recommended.Boxes);
+        Assert.Equal(serial.Recommended.Assignments, parallel.Recommended.Assignments);
+        Assert.Equal(serial.Stats.PackCalls, parallel.Stats.PackCalls);
     }
 
     /// <summary>Orders of one to four product lines with sizes from 20 to 400 mm, from a fixed seed.</summary>
