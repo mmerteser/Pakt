@@ -15,5 +15,6 @@ public static class McpRegistration
             .WithTools<PackingTools>(Json.Options)
             .WithTools<PlanningTools>(Json.Options)
             .WithResources<SampleBoxResources>()
-            .WithPrompts<AnalysisPrompts>();
+            .WithPrompts<AnalysisPrompts>()
+            .WithRequestFilters(static filters => filters.AddCallToolFilter(ArgumentErrorFilter.Create));
 }

@@ -103,6 +103,24 @@ public class StdioServerTests(ServerProcess server) : IClassFixture<ServerProces
     }
 
     [Fact]
+    public async Task Arguments_of_the_wrong_type_name_the_path_and_the_unit_rules()
+    {
+        // A model that forgot to convert kilograms sends 0.35 where whole grams are expected.
+        var result = await Client.CallToolAsync(
+            "pack_order",
+            new Dictionary<string, object?>
+            {
+                ["items"] = new[] { new { lengthMm = 120, widthMm = 90, heightMm = 100, weightG = 0.35 } },
+            });
+
+        Assert.True(result.IsError);
+        Assert.Equal(
+            "The arguments of pack_order could not be read: The JSON value could not be converted to a whole number. Path: $[0].weightG. " +
+            ArgumentErrorFilter.UnitRules,
+            Text(result));
+    }
+
+    [Fact]
     public async Task Sample_boxes_resource_is_labelled_and_matches_the_box_input_shape()
     {
         var resource = Assert.Single(await Client.ListResourcesAsync());

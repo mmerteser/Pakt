@@ -16,6 +16,9 @@
     <Compile Include="..\Pakt.Planning.Tests\ShelfPacker.cs" Link="ShelfPacker.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Data\*.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>
