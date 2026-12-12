@@ -16,10 +16,38 @@ Uzunluklar milimetre, ağırlıklar gram, hepsi tam sayı. Geometri böylece kes
 ## Paketleme
 
 - `IPacker.Pack` toplam ücretlendirilen ağırlığı en aza indiren yerleşimi döndürür. Eşitlikte daha az kutu, sonra daha
-  yüksek doluluk kazanır.
+  yüksek doluluk kazanır. Her şeyden önce gelen ölçüt yerleştirilemeyen birim sayısıdır: boş sonuç (0 desi) birimleri
+  dışarıda bırakarak "kazanamaz".
 - Deterministiktir: aynı istek her zaman aynı sonucu verir (rastgelelik gerekiyorsa sabit tohumla).
 - Her birim (`Quantity` kadar) ya bir `Placement` olarak bir kutuda ya da `Unplaced`'te gerekçesiyle görünür.
 - `Placement` koordinatları kutunun iç köşesinden milimetredir; `Size` döndürülmüş ölçüdür. 3D çizim doğrudan bunu kullanır.
+  `Unit` 1'den başlar (sipariş satırındaki kaçıncı adet). Bir kutudaki `Placements` sırası yerleştirme sırasıdır; adım adım
+  oynatma bu sırayı kullanır.
+- `BoxType.MaxWeightGrams` kolinin **brüt** sınırıdır (içerik + dara). Verilmemişse sınır yoktur.
+- `PackResult.Alternatives`: istekteki her kutu tipi için (istekteki sırayla) siparişin yalnız o tiple paketlenmiş hâli.
+  "Genelde kullandığım kutu" ve "en büyük kutu" karşılaştırması buradan yapılır. Öneri, karma aramanın ve bu
+  alternatiflerin en iyisidir; yani hiçbir tek kutu tipinden kötü olamaz. Alternatiflerin kendi alternatifi yoktur.
+- `Unplaced` gerekçeleri İngilizce ve sabittir (arayüz çevirir):
+  `Does not fit in any box.`, `Does not fit in any box while kept upright.`, `Too heavy for every box it fits in.`,
+  `No boxes were given.`, `No room left within the limit of N boxes.`,
+  `Does not fit in the same box as the rest, and multiple boxes are turned off.`
+
+## Sezgisel
+
+- Tek kutu: extreme-point yerleştirme (Crainic, Perboli ve Tadei, 2008). Birimler büyükten küçüğe denenir; her birim
+  alttan, arkadan, soldan ilk uygun noktaya, izin verilen yönelimlerden ilk sığanıyla konur. Yönelimler en alçaktan
+  başlar (birim en geniş yüzünün üstüne yatar).
+- Havada duran birim yok: yerde olmayan bir birimin tabanının en az %60'ı hemen altındaki birimlerin üstüne basar.
+- Çoklu kutu: ışın araması (genişlik 4). Her adımda sıradaki kutu olarak her tip denenir, en iyi birkaç kısmi çözüm
+  "şimdiye kadarki maliyet + kalan birimler için alt sınır" ile seçilir.
+- Rastgelelik yok; her eşitlik açıkça bozulur.
+
+## Sınırlar ve hatalar
+
+- Bir istekte en çok 500 birim (adetlerin toplamı), `MaxBoxes` 1–20.
+- Bozuk istek (`RequestValidator`) `ArgumentException` fırlatır; ileti İngilizce ve olduğu gibi gösterilebilir:
+  tekrarlanan kimlik, sıfır ya da negatif ölçü, negatif ağırlık ya da adet, dış ölçüsü iç ölçüsünden küçük kutu,
+  darasından küçük ağırlık sınırı, pozitif olmayan bölen.
 
 ## Değişiklik
 
