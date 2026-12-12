@@ -279,3 +279,24 @@ public class ToolTests
         Assert.Equal("boxCount is 0 but must be between 1 and 20.", ex.Message);
     }
 }
+
+public class EngineErrorTests
+{
+    private sealed class RejectingPacker : Pakt.Engine.IPacker
+    {
+        public Pakt.Engine.PackResult Pack(Pakt.Engine.PackRequest request) =>
+            throw new ArgumentException("Box 'b' has a weight limit below its tare.");
+    }
+
+    [Fact]
+    public void Engine_rejections_become_tool_errors_with_the_engines_message()
+    {
+        var tools = new PackingTools(new RejectingPacker());
+        ItemInput[] items = [new() { LengthMm = 1, WidthMm = 1, HeightMm = 1, WeightG = 1 }];
+
+        var ex = Assert.Throws<McpException>(() => tools.PackOrder(items));
+
+        Assert.Equal("Box 'b' has a weight limit below its tare.", ex.Message);
+        Assert.Contains("between 1 and 20", Assert.Throws<McpException>(() => tools.PackOrder(items, maxBoxes: 21)).Message, StringComparison.Ordinal);
+    }
+}

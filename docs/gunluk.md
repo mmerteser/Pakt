@@ -28,6 +28,32 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   ve "kutu sınırı yüzünden kalan" birimler ayrı sayılıyordu; aynı sayıda yerleşmemiş birimi olan daha pahalı bir çözüm
   seçilebiliyordu. Karşılaştırma yerleşmemiş birimlerin toplamına göre yapılacak şekilde düzeltildi.
 
+## 2026-12-12 · Pakt MCP
+
+- **Sunucu iskeleti** (`src/Pakt.Mcp`): resmî C# MCP SDK'sı `ModelContextProtocol` 2.4.1, Generic Host, stdio taşıması,
+  loglar stderr'e. .NET aracı olarak paketlenir (`pakt-mcp`) ve `McpServer` paket tipiyle `.mcp/server.json` taşır;
+  biçim SDK'nın resmî şablonundan (`Microsoft.McpServer.ProjectTemplates` 1.2.1) alındı. `dotnet pack` çıktısı 1 473 020 bayt;
+  yerel kaynaktan `dotnet tool install` ile kurulup `pakt-mcp` komutuyla stdio üzerinden konuşuldu.
+- **Araçlar**: `calculate_desi`, `pack_order`, `compare_boxes`, `recommend_box_set`; `pakt://boxes/samples` kaynağı (örnek
+  etiketli 6 kutu) ve `shipping_cost_analysis` istemi. Bütün ölçüler mm, ağırlıklar g; açıklamalar cm ve kg dönüşümünü söyler.
+  Girdi hataları tek seferde, alan yoluyla (`items[1].weightG ...`) ve düzeltme yoluyla döner. Sonuçlar yapılandırılmış içerik
+  (çıktı şemasıyla) ve okunur JSON metni.
+- **Planlayıcı** (`src/Pakt.Planning`): sipariş geçmişi CSV (virgül, noktalı virgül, sekme) ya da JSON; aday kutu verilmezse
+  siparişlerden ızgara üretilir. Her sipariş her adaya ayrı paketlenir (maliyet tablosu), sonra açgözlü seçim ve takas ile yerel
+  iyileştirme. Siparişin içinde kutu tiplerini karıştırmak planlamada hesaba katılmaz; bu bilinçli bir basitleştirme.
+- **Ölçüm**, 1000 sipariş × 30 aday, k = 4, 30 000 paketleme çağrısı, 4 çekirdekli bulut makinesi:
+  - testteki basit raf paketleyiciyle (Debug): 300 ms.
+  - gerçek motorla (`pakt-web` dalındaki `Packer`, geçici bir çalışma ağacında birleştirilerek, Release): ilk koşu 922 ms (JIT dahil),
+    sonraki iki koşu 382 ms ve 353 ms.
+- **Testler**: planlayıcı 33, MCP 37 (7'si sunucuyu ayrı süreç olarak başlatıp SDK istemcisiyle stdio üzerinden konuşur). Elle
+  hesaplanmış vakaların hepsi gerçek motorla da geçti (yine geçici çalışma ağacında). `.github/workflows/mcp.yml` test ve
+  `dotnet pack` koşar, yalnız PR'da ve main'de.
+- **Yapay zekâ nerede hızlandırdı**: SDK'nın 2.x belgeleri sitede yoktu (yalnız 1.x); API'yi paketin XML belgelerinden ve resmî
+  şablondan çıkarmak, araç sınıflarını ve hand-checked test vakalarını yazmak dakikalar sürdü.
+- **Nerede düzeltme gerekti**: kendi `snake_case` enum dönüştürücüm SDK'nın varsayılan dönüştürücüsünün arkasında kaldığı için
+  şemada `UpToWhole` göründü (dönüştürücü listenin başına alındı); bir testte sipariş sırası yanlış beklenmişti; bir test yorumunda
+  kutu sayısı hesabı yanlıştı. Hepsi ilk test koşusunda yakalandı.
+
 ## 2026-12-12 · Pakt · 2. kilometre taşı: WebAssembly köprüsü
 
 - `Pakt.Engine.Json`: System.Text.Json kaynak üreteciyle `EngineJson` (camelCase, enum'lar metin, `volumeMm3` yazılmaz)

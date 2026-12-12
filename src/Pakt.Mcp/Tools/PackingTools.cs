@@ -1,5 +1,6 @@
 using System.ComponentModel;
 
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
 using Pakt.Engine;
@@ -9,6 +10,9 @@ namespace Pakt.Mcp.Tools;
 [McpServerToolType]
 public sealed class PackingTools(IPacker packer)
 {
+    /// <summary>The engine's limit on boxes per order.</summary>
+    internal const int MaxBoxes = 20;
+
     private const string ItemsDescription =
         "Product lines of the order. Sizes in mm (cm × 10), weightG is ONE unit's weight in grams (kg × 1000).";
 
@@ -26,12 +30,12 @@ public sealed class PackingTools(IPacker packer)
         [Description("Desi divisor. Default 3000.")] int divisor = 3000,
         [Description("Rounding of desi and kg: up_to_whole (default), up_to_half or none.")] RoundingInput rounding = RoundingInput.UpToWhole,
         [Description("Allow splitting the order over several boxes. Default true.")] bool allowMultipleBoxes = true,
-        [Description("Most boxes to use when splitting. Default 5.")] int maxBoxes = 5,
+        [Description("Most boxes to use when splitting, 1 to 20. Default 5.")] int maxBoxes = 5,
         [Description("Include each unit's x/y/z position (mm) inside its box. Default false; turn on only for drawing or loading instructions.")]
         bool includePlacements = false)
     {
         var request = BuildRequest(items, boxes, divisor, rounding, allowMultipleBoxes, maxBoxes, out var source, out var notes);
-        var result = packer.Pack(request);
+        var result = Pack(request);
         var byId = request.Boxes.ToDictionary(static b => b.Id);
 
         return new PackOrderResult(
@@ -53,12 +57,12 @@ public sealed class PackingTools(IPacker packer)
         [Description("Desi divisor. Default 3000.")] int divisor = 3000,
         [Description("Rounding of desi and kg: up_to_whole (default), up_to_half or none.")] RoundingInput rounding = RoundingInput.UpToWhole,
         [Description("Allow several boxes of the same size when one is not enough. Default true.")] bool allowMultipleBoxes = true,
-        [Description("Most boxes per size. Default 5.")] int maxBoxes = 5)
+        [Description("Most boxes per size, 1 to 20. Default 5.")] int maxBoxes = 5)
     {
         var request = BuildRequest(items, boxes, divisor, rounding, allowMultipleBoxes, maxBoxes, out var source, out var notes);
 
         var single = request.Boxes
-            .Select((box, index) => (box, index, result: packer.Pack(request with { Boxes = [box] })))
+            .Select((box, index) => (box, index, result: Pack(request with { Boxes = [box] })))
             .ToArray();
 
         var ranked = single
@@ -91,7 +95,7 @@ public sealed class PackingTools(IPacker packer)
                 r.result.Unplaced.Count);
         }).ToArray();
 
-        var mixed = packer.Pack(request);
+        var mixed = Pack(request);
         var mixedRow = new MixedPacking(
             mixed.TotalChargeableWeight,
             mixed.Boxes.Select(static b => b.BoxTypeId).ToArray(),
@@ -119,9 +123,9 @@ public sealed class PackingTools(IPacker packer)
         notes = [];
         var carrier = InputMapper.Carrier(divisor, rounding);
         var engineItems = InputMapper.Items(items);
-        if (maxBoxes is < 1 or > 50)
+        if (maxBoxes is < 1 or > MaxBoxes)
         {
-            throw new ModelContextProtocol.McpException($"maxBoxes is {maxBoxes} but must be between 1 and 50.");
+            throw new McpException($"maxBoxes is {maxBoxes} but must be between 1 and {MaxBoxes}.");
         }
 
         IReadOnlyList<BoxType> engineBoxes;
@@ -145,6 +149,19 @@ public sealed class PackingTools(IPacker packer)
         }
 
         return new PackRequest(engineItems, engineBoxes, carrier, new PackOptions(allowMultipleBoxes, maxBoxes));
+    }
+
+    /// <summary>The engine rejects malformed requests with <see cref="ArgumentException"/>; its message is safe to show.</summary>
+    private PackResult Pack(PackRequest request)
+    {
+        try
+        {
+            return packer.Pack(request);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new McpException(ex.Message);
+        }
     }
 
     private static PackedBoxResult Describe(PackedBox packed, BoxType type, CarrierRule carrier, bool includePlacements)
