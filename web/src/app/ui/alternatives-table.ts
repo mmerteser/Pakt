@@ -73,6 +73,7 @@ import { OrderStore } from '../state/order.store';
     }
     thead th {
       font-family: var(--mono);
+      white-space: normal;
       font-size: 0.75rem;
       font-weight: 400;
       color: var(--label);

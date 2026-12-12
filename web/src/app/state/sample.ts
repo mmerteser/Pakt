@@ -26,7 +26,7 @@ export function sampleBoxes(): BoxRow[] {
   return [
     box('Küçük', 20, 15, 10, 0.12, 10),
     box('Orta', 30, 22, 15, 0.2, 20),
-    box('Yüksek', 30, 25, 26, 0.3, 20),
+    box('Küp', 30, 25, 26, 0.3, 20),
     box('Büyük', 40, 30, 30, 0.35, 30),
     box('Uzun', 50, 20, 20, 0.3, 20),
   ];

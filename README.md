@@ -1,14 +1,17 @@
 # Pakt
 
+**Canlı:** https://mmerteser.github.io/Pakt/
+
 > **In English.** Pakt takes an e-commerce order and the boxes a seller keeps in stock, and finds the box, or mix of
 > boxes, with the lowest chargeable weight (the larger of volumetric "desi" and kilograms). It shows the packing in 3D,
 > step by step, and how much it saves against the seller's usual box. One deterministic C# engine runs in three places:
 > in the browser as WebAssembly, behind an MCP server for Claude, and under property-based tests. Everything stays in
 > the browser; a share link carries the order in the URL fragment.
 
-Pakt, siparişteki ürünleri elindeki kutulara yerleştirir ve **en düşük ücretlendirilen ağırlığı** veren kutuyu, gerekirse
-birden fazla kutuyu bulur. Kargo bir koliyi desisiyle kilosundan hangisi büyükse ona göre ücretlendirir; Pakt her kutu
-çeşidini dener, yerleşimi üç boyutlu gösterir ve "genelde kullandığım kutu"ya göre ne kadar kazandırdığını söyler.
+Pakt, siparişteki ürünleri elindeki kolilere yerleştirir ve **ücretlendirilen ağırlığı en düşük** koliyi, gerekirse birkaç
+koliyi birlikte bulur. Kargo firması kolinin desisine ve kilosuna bakar, hangisi büyükse ücreti ondan alır; Pakt her koli
+çeşidini dener, ürünlerin koliye nasıl dizileceğini üç boyutlu gösterir ve genelde kullandığın koliye göre ne kadar
+kazandırdığını söyler.
 
 ![Pakt, koyu tema: örnek siparişin önerisi, tasarruf cümlesi ve üç boyutlu yerleşim](docs/img/pakt-desktop-dark.png)
 
@@ -18,16 +21,16 @@ Ekran görüntüleri uygulamanın kendisinden Playwright ile alınır (`web/scri
 
 ## Ne yapar
 
-- **Girdi:** ürünler (ölçü, ağırlık, adet, "bu taraf yukarı"; tablodan yapıştırılabilir), kutular (iç ve dış ölçü,
-  dara, azami ağırlık; hazır ölçüler "örnek" diye etiketli), kargo kuralı (desi böleni ve yuvarlama; varsayılan 3000,
-  tam sayıya yukarı) ve "genelde kullandığım kutu".
-- **Sonuç:** önerilen kutu ya da kutular; desi, brüt kg, ücretlendirilen ağırlık, doluluk; her kutu çeşidinin tek
-  başına sonucu; tasarruf cümlesi; sığmayan ürünler gerekçesiyle.
+- **Girdi:** ürünler (ölçü, ağırlık, adet, "bu taraf yukarı"; Excel'den yapıştırılabilir), koliler (iç ve dış ölçü,
+  dara, azami ağırlık; hazır ölçüler "örnek" diye etiketli), desi hesabı (bölen ve yuvarlama; varsayılan 3000, yukarı
+  tam sayıya) ve genelde kullandığın koli.
+- **Sonuç:** önerilen koli ya da koliler; desi, brüt kg, ücretlendirilen ağırlık, doluluk oranı; her koli çeşidinin tek
+  başına sonucu; tasarruf cümlesi; sığmayan ürünler ve nedenleri.
 - **3D:** döndür, yakınlaştır (klavyeyle de: oklar ve +/-), birimleri tek tek yerleştiren oynatma. Ürünler renk ve
   numarayla ayrılır. `prefers-reduced-motion`'da animasyon yok.
 - **Paylaşım:** sipariş adresin `#s=` parçasında durur. Parça sunucuya gönderilmez; çerez, analitik, dış istek yok.
 
-Pakt hiçbir kargo firmasının tarifesini iddia etmez: bölen ve yuvarlama kullanıcının ayarıdır.
+Pakt hiçbir kargo firmasının tarifesine dayanmaz: desi bölenini ve yuvarlamayı kullanıcı belirler.
 
 ## Mimari
 
@@ -76,12 +79,15 @@ npm start             # http://localhost:4200
 npm run build:lab
 npx playwright install chromium
 npm run e2e
+# GitHub Pages'teki alt yolla: npx ng build --base-href /Pakt/ && PAKT_BASE=/Pakt/ npm run e2e
 ```
 
 ## Statik yayın
 
 `web/` derlemesi düz statik dosyadır; sunucu kodu yoktur.
 
+- GitHub Pages: `.github/workflows/pages.yml` main'e her push'ta `--base-href /Pakt/` ile derleyip
+  https://mmerteser.github.io/Pakt/ adresine yayınlar.
 - Kökte yayın: `npm run build`. Alt yolda yayın: `npx ng build --base-href /lab/pakt/` (ya da `npm run build:lab`).
   Motor dosyaları `document.baseURI`'ye göre yüklendiği için alt yol yalnız bu derleme ayarıdır.
 - Çıktı: `web/dist/web/browser/`. `.wasm` dosyaları `application/wasm` türüyle sunulmalı.
@@ -94,7 +100,7 @@ Pakt, Mert Eser'in yönettiği iki Claude Code oturumuyla tek günde (2026-12-12
 ve web; ikinci oturum MCP sunucusu. Ayrıntılı günlük: [`docs/gunluk.md`](docs/gunluk.md).
 
 - **Ölçülenler:** 47 .NET testi (16 elle hesaplanmış vaka, 4 FsCheck özelliği her koşuda 300'er rastgele sipariş,
-  doğrulama, JSON köprüsü, desi, paralel çağrı); 13 Playwright senaryosu masaüstü ve telefonda (22 koşu), iki temada axe WCAG 2.1 AA.
+  doğrulama, JSON köprüsü, desi, paralel çağrı); 18 Playwright senaryosu masaüstü ve telefonda (27 koşu), iki temada axe WCAG 2.1 AA.
   50 birim ve 10 kutu tipi: yerelde yaklaşık 3 ms, 5 birim ve 1 kutu tipi 0,05 ms; tarayıcıda (Web Worker, WebAssembly yorumlayıcı) ısınma sonrası ilk çağrı
   200 ms, sonrakiler 60–145 ms. İlk yük ~61 KB sıkıştırılmış JavaScript ve CSS; 3D parçası ~120 KB, motor 1102 KB.
 - **Yapay zekânın hızlandırdığı yer:** sezgiselin iskeleti, JSON köprüsü, worker yükleyicisi, bileşenler ve testlerin
@@ -102,4 +108,6 @@ ve web; ikinci oturum MCP sunucusu. Ayrıntılı günlük: [`docs/gunluk.md`](do
 - **Düzeltme gereken yerler:** özellik testi, öneriyle alternatifleri yanlış ölçütle karşılaştıran bir hatayı ilk koşuda
   buldu. Ekran görüntüsünde defterlerin boşluklarda dik durduğu görülünce yerleşim kuralı değişti; sabit örnekte toplam
   maliyet %0,75 düştü. axe, yanlış bir ARIA rolünü ve açık temada düşük kontrastı yakaladı. Telefonda sayfanın yana
-  taşması ekranda görülüp düzeltildi.
+  taşması ve ara genişliklerde rakamları kesen ölçü kutuları ekranda görülüp düzeltildi. İlk arayüz metinleri
+  İngilizceden düz çevrilmiş gibi duruyordu ("U × G × Y", "Yerleşmeyen", "Kargo kuralı"); Mert'in geri
+  bildirimiyle satıcının ve kargocunun kullandığı Türkçeye çevrildi ("E × B × Y", "Sığmayan", "Desi hesabı", "koli").

@@ -73,6 +73,7 @@ td {
 
 thead th {
   font-family: var(--mono);
+  white-space: normal; /* long Turkish headers wrap instead of pushing the table past its card */
   font-size: 0.75rem;
   font-weight: 400;
   color: var(--label);

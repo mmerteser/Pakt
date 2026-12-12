@@ -75,16 +75,17 @@ test('the copy button puts the share link on the clipboard', async ({ page, cont
 
   await expect(page.getByText('Bağlantı kopyalandı.')).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toMatch(/\/lab\/pakt\/#s=[\w-]+$/);
+  expect(copied).toBe(`${new URL('./', page.url()).href}${new URL(copied).hash}`);
+  expect(copied).toMatch(/#s=[\w-]+$/);
 });
 
 test('products can be pasted from a spreadsheet', async ({ page }) => {
   await openSample(page);
 
-  await page.getByRole('button', { name: 'Tablodan yapıştır' }).click();
-  await page.getByTestId('paste-text').fill('Ürün\tU\tG\tY\tkg\tadet\nKitap\t24\t17\t3\t0,6\t2\nŞişe\t8\t8\t30\t1,2\t1\tevet');
-  await expect(page.getByText('2 ürün okunacak.')).toBeVisible();
-  await page.getByRole('button', { name: 'Siparişi bunlarla değiştir' }).click();
+  await page.getByRole('button', { name: /^Excel.den yapıştır$/ }).click();
+  await page.getByTestId('paste-text').fill('Ürün\tE\tB\tY\tkg\tadet\nKitap\t24\t17\t3\t0,6\t2\nŞişe\t8\t8\t30\t1,2\t1\tevet');
+  await expect(page.getByText('2 ürün eklenecek.')).toBeVisible();
+  await page.getByRole('button', { name: 'Siparişin yerine koy' }).click();
 
   const names = page.getByTestId('items').getByRole('textbox', { name: /^Ürün \d$/ });
   await expect(names).toHaveCount(2);
@@ -95,10 +96,10 @@ test('products can be pasted from a spreadsheet', async ({ page }) => {
 test('a product larger than every box is reported', async ({ page }) => {
   await openSample(page);
 
-  await page.getByRole('textbox', { name: 'Seramik kupa, uzunluk (cm)' }).fill('120');
+  await page.getByRole('textbox', { name: 'Seramik kupa, en (cm)' }).fill('120');
 
-  await expect(page.getByText('Yerleşmeyen ürünler')).toBeVisible();
-  await expect(page.getByText('Hiçbir kutuya sığmıyor.').first()).toBeVisible();
+  await expect(page.getByText('Sığmayan ürünler')).toBeVisible();
+  await expect(page.getByText('Hiçbir koliye sığmıyor.').first()).toBeVisible();
 });
 
 test('the packing plays step by step', async ({ page }) => {
@@ -107,9 +108,9 @@ test('the packing plays step by step', async ({ page }) => {
   const total = Number(await slider.getAttribute('max'));
   expect(total).toBeGreaterThan(0);
 
-  await page.getByRole('button', { name: 'Baştan' }).click();
+  await page.getByRole('button', { name: 'Başa dön' }).click();
   await expect(slider).toHaveValue('0');
-  await expect(page.getByText('Kutu boş.')).toBeVisible();
+  await expect(page.getByText('Koli boş.')).toBeVisible();
   await page.getByTestId('play').click();
   await expect(slider).toHaveValue(String(total), { timeout: total * 600 + 2000 });
 });
@@ -159,7 +160,7 @@ test('works with the keyboard alone', async ({ page, isMobile }) => {
   await expect(name).toBeFocused();
   await page.keyboard.type('Vazo');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('textbox', { name: 'Vazo, uzunluk (cm)' })).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Vazo, en (cm)' })).toBeFocused();
   await page.keyboard.type('5');
 
   // The usual box is a radio group; arrows move the choice.
@@ -209,11 +210,37 @@ for (const scheme of ['dark', 'light'] as const) {
     const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
     await openSample(page);
-    await page.getByRole('button', { name: 'Tablodan yapıştır' }).click();
+    await page.getByRole('button', { name: /^Excel.den yapıştır$/ }).click();
 
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
 
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
     await context.close();
+  });
+}
+
+// Number fields must show four digits uncut at every width, including the two-column layout
+// where the input panel is narrow and a side panel of about 720 px.
+for (const width of [720, 900, 1040, 1200, 1300]) {
+  test(`number fields show four digits at ${width} px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop widths');
+    await page.setViewportSize({ width, height: 900 });
+    await openSample(page);
+    await expect(page.locator('app-num input').first()).toBeVisible();
+
+    const clipped = await page.locator('app-num input').evaluateAll((inputs) =>
+      (inputs as HTMLInputElement[])
+        .map((input) => {
+          // Measure with a four-digit value without firing input events, then put the value back.
+          const value = input.value;
+          input.value = '8888';
+          const cut = input.scrollWidth > input.clientWidth;
+          input.value = value;
+          return cut ? input.getAttribute('aria-label') : null;
+        })
+        .filter((label) => label !== null),
+    );
+
+    expect(clipped).toEqual([]);
   });
 }
