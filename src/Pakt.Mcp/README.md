@@ -7,8 +7,8 @@ integer grams; the desi divisor and rounding are settings, not any real carrier'
 
 ---
 
-Pakt MCP, bir siparişteki ürünleri satıcının kutularına yerleştirip **en düşük ücretlendirilen ağırlığı** (desi ya da kg,
-hangisi büyükse) veren seçeneği bulur. Claude'a dört araç, bir kaynak ve bir istem açar.
+Pakt MCP, bir siparişteki ürünleri satıcının kutularına yerleştirir ve **ücrete esas ağırlığı** (desi ile kilodan büyük olanı)
+en düşük olan seçeneği bulur. Claude'a dört araç (tool), bir kaynak (resource) ve bir hazır komut (prompt) sunar.
 
 ## Kurulum
 
@@ -28,21 +28,22 @@ Claude Desktop (`claude_desktop_config.json`):
 }
 ```
 
-.NET aracı olarak da kurulur: `dotnet tool install --global Pakt.Mcp`, komut `pakt-mcp`. .NET 10 çalışma zamanı gerekir.
+.NET aracı (dotnet tool) olarak da kurulabilir: `dotnet tool install --global Pakt.Mcp`, komut adı `pakt-mcp`. Bilgisayarda
+.NET 10 Runtime kurulu olmalıdır.
 
 ## Araçlar
 
 | Araç | Ne yapar |
 | --- | --- |
-| `calculate_desi` | Tek koli: desi, kg, ücretlendirilen ağırlık ve hesabın yazılışı. |
-| `pack_order` | Bir sipariş için en ucuz kutu ya da kutular, içerik, doluluk; istenirse birimlerin konumları. |
-| `compare_boxes` | Her kutu boyu ayrı ayrı; sıralama ve en iyisine göre fark. |
-| `recommend_box_set` | Sipariş geçmişinden (CSV ya da JSON) stoklanacak k kutu boyu, siparişlerin dağılımı, mevcut düzene göre tasarruf. |
+| `calculate_desi` | Tek bir koli için desi, kilo ve ücrete esas ağırlık; hesabı adım adım yazar. |
+| `pack_order` | Bir sipariş için en ucuz kutu ya da kutular, her kutunun içeriği ve doluluk oranı; istenirse ürünlerin kutu içindeki konumları. |
+| `compare_boxes` | Siparişi her kutu ölçüsüne ayrı ayrı yerleştirir; kutuları sıralar ve en uygun kutuyla farkı gösterir. |
+| `recommend_box_set` | Sipariş geçmişine (CSV ya da JSON) bakarak stokta tutulacak k farklı kutu ölçüsünü seçer; siparişlerin hangi kutuyla gideceğini ve şu an kullanılan kutulara göre kazancı gösterir. |
 
-- Kaynak `pakt://boxes/samples`: "örnek" etiketli kutu ölçüleri; gerçek bir üreticinin ürünü değildir.
-- İstem `shipping_cost_analysis`: kargo maliyeti analizi.
+- Kaynak `pakt://boxes/samples`: "örnek" diye etiketlenmiş kutu ölçüleri; gerçek bir üreticinin ürünü değildir.
+- Hazır komut `shipping_cost_analysis`: kargo maliyeti analizi.
 
-Ölçüler mm, ağırlıklar g. Desi böleni (varsayılan 3000) ve yuvarlama her araçta parametredir. Sunucu ağa çıkmaz, veri
-saklamaz; loglar stderr'e gider.
+Ölçüler mm, ağırlıklar g. Desi böleni (varsayılan 3000) ve yuvarlama her araçta ayarlanabilir. Sunucu internete bağlanmaz,
+veri saklamaz; kayıtlarını (log) stderr'e yazar.
 
-Ayrıntı, sınırlar ve gerçek çıktılı örnek konuşma: depodaki `docs/mcp.md`.
+Ayrıntılar, sınırlar ve gerçek çıktılarla bir örnek konuşma: depodaki `docs/mcp.md`.

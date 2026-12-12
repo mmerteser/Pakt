@@ -1,18 +1,19 @@
 # Pakt MCP
 
-Pakt'ın paketleme motorunu Claude'a araç olarak açan MCP sunucusu. Satıcı Claude Code'a ya da Claude Desktop'a kurar ve
-"Şu üç ürünü hangi kutuya koyayım?", "Bu kutularla desi farkım ne?", "Geçen ayki siparişlerime bakarak hangi 4 kutu boyunu
-stoklamalıyım?" diye sorar; Claude cevabı Pakt'ın araçlarını çağırarak verir.
+Pakt'ın paketleme motorunu Claude'un kullanabileceği bir MCP sunucusu olarak sunar. Satıcı bunu Claude Code'a ya da Claude
+Desktop'a ekler ve "Şu üç ürünü hangi kutuya koyayım?", "Bu kutular arasında desi farkı ne kadar?", "Geçen ayki siparişlerime
+göre hangi 4 kutu ölçüsünü stokta tutmalıyım?" gibi sorular sorar. Claude cevabı Pakt'ın araçlarını (tool) çağırarak verir.
 
-- Kod: `src/Pakt.Mcp` (sunucu), `src/Pakt.Planning` (kutu envanteri planlayıcısı).
+- Kod: `src/Pakt.Mcp` (sunucu), `src/Pakt.Planning` (hangi kutuların stokta tutulacağını hesaplayan planlayıcı).
 - Testler: `tests/Pakt.Mcp.Tests`, `tests/Pakt.Planning.Tests`. CI: `.github/workflows/mcp.yml`.
-- NuGet paket sayfası metni: `src/Pakt.Mcp/README.md`.
+- NuGet paket sayfasının metni: `src/Pakt.Mcp/README.md`.
 
 ## Kurulum
 
-Gereken: .NET 10 çalışma zamanı (SDK, paketi derlemek için). Sunucu yerel çalışır, ağa çıkmaz, hiçbir şey kaydetmez.
+Bilgisayarda .NET 10 Runtime kurulu olmalı; paketi kaynak koddan derlemek için .NET 10 SDK gerekir. Sunucu yalnız sizin
+bilgisayarınızda çalışır: internete bağlanmaz, hiçbir şeyi kaydetmez.
 
-Paket henüz NuGet'te yayımlanmadı; yayın Mert'in kararıdır. O güne kadar paket kaynaktan üretilir:
+Paket henüz NuGet'te yayımlanmadı; ne zaman yayımlanacağına Mert karar verir. O zamana kadar paket kaynak koddan derlenir:
 
 ```bash
 dotnet pack src/Pakt.Mcp -c Release -o ./artifacts
@@ -20,24 +21,24 @@ dotnet pack src/Pakt.Mcp -c Release -o ./artifacts
 
 ### Claude Code
 
-Kurmadan, `dnx` ile (paket her seferinde yerel klasörden çözülür):
+Kurmadan, `dnx` ile çalıştırmak için (paket her açılışta yerel klasörden yüklenir):
 
 ```bash
 claude mcp add pakt -- dnx Pakt.Mcp --add-source /tam/yol/Pakt/artifacts --yes
 ```
 
-Ya da .NET aracı olarak kurup komut adıyla:
+Ya da .NET aracı (dotnet tool) olarak kurup komut adıyla:
 
 ```bash
 dotnet tool install --global Pakt.Mcp --add-source ./artifacts
 claude mcp add pakt -- pakt-mcp
 ```
 
-Bütün projelerde görünsün istenirse `claude mcp add --scope user ...`.
+Sunucunun bütün projelerinizde görünmesini istiyorsanız komutu `claude mcp add --scope user ...` biçiminde yazın.
 
 ### Claude Desktop
 
-`claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`, Windows: `%APPDATA%\Claude\`):
+`claude_desktop_config.json` dosyasına ekleyin (macOS: `~/Library/Application Support/Claude/`, Windows: `%APPDATA%\Claude\`):
 
 ```json
 {
@@ -50,63 +51,68 @@ Bütün projelerde görünsün istenirse `claude mcp add --scope user ...`.
 }
 ```
 
-Araç olarak kurulduysa `"command": "pakt-mcp"` yeterli. Claude Desktop `PATH`'i her zaman kabuktan almaz; komut bulunamazsa
-tam yolu yazın (`~/.dotnet/tools/pakt-mcp`, Windows'ta `%USERPROFILE%\.dotnet\tools\pakt-mcp.exe`).
+.NET aracı olarak kurduysanız `"command": "pakt-mcp"` yazmanız yeterli. Claude Desktop, terminalinizdeki `PATH` ayarını her
+zaman görmez; komut bulunamazsa tam yolunu yazın (`~/.dotnet/tools/pakt-mcp`, Windows'ta
+`%USERPROFILE%\.dotnet\tools\pakt-mcp.exe`).
 
-NuGet'e yayımlandıktan sonra `--add-source` kısmı düşer: `dnx Pakt.Mcp --yes`. Paket bu yol için hazır: `McpServer` paket
-tipini ve `.mcp/server.json` dosyasını taşır.
+Paket NuGet'e yayımlandıktan sonra `--add-source` kısmına gerek kalmaz: `dnx Pakt.Mcp --yes`. Paket buna hazırdır; NuGet'in MCP
+sunucularını tanıması için gereken `McpServer` paket türünü ve `.mcp/server.json` dosyasını içerir.
 
 ## Araçlar
 
-Bütün uzunluklar **milimetre (mm)**, bütün ağırlıklar **gram (g)**, tam sayı. Kullanıcı cm ya da kg söylerse dönüştürmeyi
-modelin yapacağı açıklamalarda yazar (cm × 10, kg × 1000). Desi = dış U × G × Y (cm) / bölen; ücretlendirilen ağırlık =
-max(desi, brüt kg). Bölen (varsayılan 3000) ve yuvarlama (`up_to_whole`, `up_to_half`, `none`) her araçta parametredir;
-Pakt hiçbir gerçek kargo firmasının tarifesini bilmez ve iddia etmez.
+Bütün ölçüler **milimetre (mm)**, bütün ağırlıklar **gram (g)** ve tam sayıdır. Kullanıcı cm ya da kg verirse, araç
+açıklamaları Claude'a nasıl çevireceğini söyler (cm × 10, kg × 1000). Desi = dış ölçülere göre en × boy × yükseklik (cm) / bölen;
+ücrete esas ağırlık = desi ile brüt kilogramdan büyük olanı. Bölen (varsayılan 3000) ve yuvarlama (`up_to_whole`: bir üst tam
+sayıya, `up_to_half`: bir üst buçuğa, `none`: yuvarlamadan) her araçta ayarlanabilir. Pakt hiçbir gerçek kargo firmasının
+tarifesini bilmez ve öyle bir iddiası yoktur.
 
-| Araç | Ne yapar | Ana girdiler |
+| Araç | Ne yapar | Başlıca girdiler |
 | --- | --- | --- |
-| `calculate_desi` | Tek koli için desi, kg ve ücretlendirilen ağırlık; hesabı yazıyla da verir. | dış ölçü (mm), brüt ağırlık (g) |
-| `pack_order` | Bir sipariş için en düşük toplam ücretlendirilen ağırlığı veren kutu ya da kutular; her kutunun içeriği, desisi, kg'ı, doluluğu; sığmayan birimler gerekçesiyle. İstenirse birimlerin x/y/z konumları. | `items`, `boxes` (verilmezse örnek kutular) |
-| `compare_boxes` | Siparişi her kutu boyuna ayrı ayrı koyar, boyları sıralar ve en iyisine göre farkı verir; boyların karışabildiği sonucu da ekler. | `items`, `boxes` |
-| `recommend_box_set` | Sipariş geçmişinden stoklanacak k kutu boyunu seçer; her siparişin hangi kutuya gittiğini, hiçbir kutuya sığmayanları ve mevcut kutu düzenine göre tasarrufu verir. | `boxCount`, `history` ya da `historyFile`, isteğe bağlı `candidateBoxes`, `currentBoxes` |
+| `calculate_desi` | Tek bir kolinin desisini, kilosunu ve ücrete esas ağırlığını bulur; hesabı adım adım da yazar. | dış ölçüler (mm), brüt ağırlık (g) |
+| `pack_order` | Bir siparişi, ücrete esas ağırlığı en düşük olacak kutuya ya da kutulara yerleştirir. Her kutunun içinde ne olduğunu, desisini, kilosunu ve doluluk oranını verir; sığmayan ürünleri nedeniyle listeler. İstenirse her ürünün kutu içindeki konumunu (x/y/z) da verir. | `items`, `boxes` (verilmezse örnek kutular) |
+| `compare_boxes` | Siparişi her kutu ölçüsüne ayrı ayrı yerleştirir, kutuları ucuzdan pahalıya sıralar ve en uygun kutuyla farkını gösterir. Farklı ölçüler birlikte kullanılırsa ne olacağını da ekler. | `items`, `boxes` |
+| `recommend_box_set` | Sipariş geçmişine bakarak stokta tutulacak k farklı kutu ölçüsünü seçer. Her siparişin hangi kutuyla gönderileceğini, hiçbir kutuya sığmayan siparişleri ve şu an kullandığınız kutulara göre ne kadar kazandıracağını gösterir. | `boxCount`, `history` ya da `historyFile`; isteğe bağlı `candidateBoxes`, `currentBoxes` |
 
-Kaynak: `pakt://boxes/samples`, "örnek" etiketli 6 kutu ölçüsü (gerçek bir üreticinin ürünü değil; dış ölçü = iç + her yönde
-5 mm duvar; dara bilinmediği için 0). Biçimi `boxes` parametresiyle aynıdır, doğrudan verilebilir.
+Kaynak (resource) `pakt://boxes/samples`: "örnek" diye etiketlenmiş 6 kutu ölçüsü. Gerçek bir üreticinin ürünü değildir; dış
+ölçü, iç ölçüye her kenarda 5 mm karton kalınlığı eklenerek bulundu; boş kutu ağırlığı (dara) bilinmediği için 0 alındı.
+`boxes` parametresiyle aynı biçimdedir, doğrudan araçlara verilebilir.
 
-İstem: `shipping_cost_analysis` (Kargo maliyeti analizi). Sipariş geçmişini ve kutu sayısını alır, Claude'u adım adım
-analize yönlendirir.
+Hazır komut (prompt) `shipping_cost_analysis` ("Kargo maliyeti analizi"): sipariş geçmişini ve kaç farklı kutu istendiğini alır,
+Claude'a analizi adım adım yaptırır.
 
-Bütün araçlar salt okunurdur (`readOnlyHint`), dış dünyaya dokunmaz (`openWorldHint: false`) ve aynı girdiye aynı cevabı
-verir. Sonuç hem yapılandırılmış içerik (çıktı şemasıyla) hem de JSON metni olarak döner.
+Araçların hiçbiri bir şeyi değiştirmez (`readOnlyHint`), dışarıya bağlanmaz (`openWorldHint: false`) ve aynı girdiye her zaman
+aynı cevabı verir. Sonuç hem yapılı veri (structured content, çıktı şemasıyla birlikte) hem de JSON metni olarak döner.
 
 ### Hatalar
 
-Girdi hataları araç hatası (`isError: true`) olarak döner ve modelin tek denemede düzeltebileceği biçimdedir: bütün sorunlar
-birlikte, alan yoluyla, yanlış değerle ve nasıl düzeleceğiyle. Örnek (gerçek çıktı, stdio testinden):
+Girdide bir yanlış varsa araç hata döner (`isError: true`). Mesaj, Claude'un aracı ikinci denemede doğru çağırabileceği
+biçimdedir: bütün sorunlar bir arada, hangi alanda olduğu, girilen yanlış değer ve nasıl düzeltileceği. Örnek (stdio testinden
+alınmış gerçek çıktı; hata mesajları İngilizcedir):
 
 ```
 items[0].heightMm is -5 but must be a positive whole number of millimetres (cm × 10).
 ```
 
-10 m'den uzun ölçü ya da 1 t'dan ağır ağırlık "iki kez çarpılmış olabilir mi?" diye sorar. Dış ölçü verilmemiş kutuda desi iç
-ölçüden hesaplanır ve sonuç bunu not olarak söyler.
+10 metreden uzun bir ölçü ya da 1 tondan ağır bir ağırlık gelirse mesaj "değer iki kez mi çevrildi?" diye sorar. Dış ölçüsü
+verilmemiş bir kutunun desisi iç ölçüden hesaplanır ve sonuçta bu bir not olarak belirtilir.
 
-## Sipariş geçmişi biçimi
+## Sipariş geçmişi dosyası
 
-Her satır bir sipariş kalemidir. Aynı `order_id`'yi taşıyan satırlar tek sipariştir.
+Her satır bir sipariş kalemidir. Aynı `order_id`'yi taşıyan satırlar aynı siparişe aittir.
 
-| Sütun | Zorunlu | Anlam |
+| Sütun | Zorunlu | Anlamı |
 | --- | --- | --- |
-| `order_id` | evet | sipariş no |
+| `order_id` | evet | sipariş numarası |
 | `product` | evet | ürün adı ya da kodu |
-| `length_mm`, `width_mm`, `height_mm` | evet | bir birimin ölçüsü, mm |
-| `weight_g` | evet | **bir** birimin ağırlığı, g |
-| `quantity` | hayır | adet, varsayılan 1 |
-| `keep_upright` | hayır | `true` ise ürün dik kalır (yalnız dikey eksende döner) |
+| `length_mm`, `width_mm`, `height_mm` | evet | ürünün bir adedinin eni, boyu ve yüksekliği, mm |
+| `weight_g` | evet | ürünün **bir** adedinin ağırlığı, g |
+| `quantity` | hayır | adet, verilmezse 1 |
+| `keep_upright` | hayır | `true` ise ürün dik durmalıdır ("bu taraf yukarı"); yalnız kendi ekseninde çevrilebilir |
 
-CSV virgül, noktalı virgül ya da sekmeyle ayrılabilir (başlık satırından anlaşılır), alanlar çift tırnakla sarılabilir, sütun
-sırası serbesttir. JSON aynı anahtarlarla satır dizisi ya da `{ "order_id": ..., "items": [ ... ] }` dizisidir. Hatalı satır,
-satır numarasıyla bildirilir. `historyFile` mutlak yol ister ve en çok 20 MB okur.
+CSV dosyasında sütunlar virgül, noktalı virgül ya da sekmeyle ayrılabilir (başlık satırına bakılarak anlaşılır), değerler çift
+tırnak içine alınabilir, sütunların sırası önemli değildir. JSON'da aynı anahtarlarla bir satır listesi ya da
+`{ "order_id": ..., "items": [ ... ] }` biçiminde bir sipariş listesi verilir. Hatalı satır, satır numarasıyla bildirilir.
+`historyFile` dosyanın tam yolunu ister ve en çok 20 MB okur.
 
 ```csv
 order_id;product;length_mm;width_mm;height_mm;weight_g;quantity
@@ -117,52 +123,58 @@ order_id;product;length_mm;width_mm;height_mm;weight_g;quantity
 
 ## Planlayıcı nasıl çalışır
 
-`Pakt.Planning.BoxSetPlanner`, motoru yalnız `IPacker` üzerinden kullanır ve değiştirmez.
+`Pakt.Planning.BoxSetPlanner` motoru yalnız `IPacker` arayüzü üzerinden kullanır, motorun koduna dokunmaz.
 
-1. **Maliyet tablosu.** Her sipariş, her aday kutuya tek başına paketlenir (aynı boydan birden çok kutuya izin vardır).
-   Hücre: toplam ücretlendirilen ağırlık ya da "sığmaz".
-2. **Puan.** Bir kutu kümesinde her sipariş, kümedeki en ucuz boyuna gider. Önce hiçbir boya sığmayan sipariş sayısı, sonra
-   toplam ücretlendirilen ağırlık karşılaştırılır.
-3. **Açgözlü başlangıç**, k kez puanı en çok iyileştiren adayı ekler. **Yerel iyileştirme**, seçili bir boyu seçilmemiş biriyle
-   takas etmek puanı iyileştirdiği sürece takas eder.
-4. **Gereksiz çağrı yok.** Bir birim bir kutuya izin verilen hiçbir yönde girmiyorsa (sıralanmış kenarlar; dik ürünlerde
-   yükseklik ve taban) ya da tek başına kutunun taşıyabileceğinden ağırsa, o çift motor çağrılmadan "sığmaz" sayılır. Aynı
-   içerikli siparişler (ölçü, ağırlık, adet, yönelim; sipariş no ve ürün adı fark etmez) bir kez paketlenir. Motorun `Packer`'ı
-   durumsuz ve thread-safe olduğundan sunucu siparişleri işlemci sayısı kadar paralel paketler; sonuçlar konumlarına yazıldığı
-   için plan paralellikten bağımsızdır.
-5. **Tasarruf**, mevcut kutu düzeni verilmişse aynı yöntemle hesaplanır ve yalnız iki kümenin de gönderebildiği siparişler
-   üzerinden karşılaştırılır.
+1. **Maliyet tablosu.** Her sipariş, aday kutuların her birine ayrı ayrı yerleştirilir (gerekirse aynı ölçüden birden fazla
+   kutu kullanılabilir). Tablonun her hücresinde ya toplam ücrete esas ağırlık ya da "sığmaz" yazar.
+2. **Değerlendirme.** Bir kutu seti seçildiğinde her sipariş bu setteki en ucuz kutuya gider. Setler önce hiçbir kutuya
+   sığmayan sipariş sayısına, eşitse toplam ücrete esas ağırlığa göre karşılaştırılır.
+3. **Seçim.** Önce açgözlü (greedy) bir başlangıç yapılır: k kez, sonucu en çok iyileştiren aday sete eklenir. Ardından yerel
+   iyileştirme: setteki bir kutuyu setin dışındaki biriyle değiştirmek sonucu iyileştiriyorsa değiştirilir; iyileştirme
+   kalmayana kadar sürer.
+4. **Boşuna hesap yapılmaz.** Bir ürün, izin verilen hiçbir duruşta kutuya girmiyorsa (kenarlar büyükten küçüğe karşılaştırılır;
+   dik durması gereken üründe yükseklik ve taban ayrı bakılır) ya da tek başına kutunun taşıyabileceğinden ağırsa, motor hiç
+   çağrılmadan "sığmaz" denir. İçeriği aynı olan siparişler (ölçü, ağırlık, adet ve duruş aynı; sipariş numarası ve ürün adı fark
+   etmez) bir kez hesaplanır. Motorun `Packer`'ı durum tutmadığı ve aynı anda birden çok iş parçacığından (thread) güvenle
+   çağrılabildiği için sunucu siparişleri işlemci sayısı kadar paralel hesaplar. Sonuçlar sıralarına göre yazıldığından plan,
+   paralel ya da sıralı hesaplanmasından etkilenmez.
+5. **Kazanç.** Şu an kullandığınız kutular verilmişse onlar da aynı yöntemle hesaplanır. Karşılaştırmaya yalnız iki setle de
+   gönderilebilen siparişler girer.
 
-Adaylar verilmezse siparişlerden üretilir (`CandidateGrid`): her siparişin zarfı (en uzun ve en geniş birim tabanı; yükseklik
-en uzun birimle, hacmin %80 doluluk verdiği yükseklik arasında büyük olanı, düz istifi geçmeden) ızgaraya (varsayılan 20 mm)
-yukarı yuvarlanır. Çok fazlaysa hacme göre eşit aralıklı seçilir, en küçük ve en büyük korunur, hepsini kapsayan bir kutu
-eklenir. Dış ölçü varsayılan 5 mm duvarla hesaplanır; gerçek karton kalınlığı biliniyorsa `wallMm` ile verilmelidir.
+Aday kutu verilmezse adaylar siparişlerden çıkarılır (`CandidateGrid`). Her sipariş için kabaca sığacağı kutu tahmin edilir:
+taban, siparişteki en uzun ve en geniş ürünü alacak kadar; yükseklik, en uzun ürünün boyu ile siparişin hacmi kutuyu %80
+dolduracak yükseklikten büyük olanı (ürünlerin üst üste yatırıldığı yükseklikten fazla değil). Bu ölçüler 20 mm'lik adımlara
+yukarı yuvarlanır. Aday sayısı çok fazlaysa hacme göre eşit aralıklarla seçilir; en küçük ve en büyük kutu her zaman kalır, ayrıca
+bütün siparişleri alabilecek bir kutu eklenir. Dış ölçü varsayılan olarak her kenara 5 mm karton kalınlığı eklenerek bulunur;
+gerçek karton kalınlığı biliniyorsa `wallMm` ile verilmelidir.
 
-Aynı girdi her zaman aynı planı verir: adaylar sırayla denenir, eşitlikte önceki kalır, motor deterministiktir.
+Aynı girdi her zaman aynı planı verir: adaylar sırayla denenir, eşitlikte önce gelen seçilir, motor da her seferinde aynı sonucu
+üretir.
 
-**Ölçüm** (gerçek motor, Release, 4 çekirdekli bulut makinesi; `RealEngineTests`): 1000 rastgele sipariş ve 30 üretilmiş aday,
-k = 4. 30 000 çiftin 12 780'i motor çağrılmadan elendi, 17 220 paketleme çağrısı kaldı. Seri 616–670 ms, 4 iş parçacığıyla
-124–142 ms (üç koşu); iki ayarda plan aynı. Örnek konuşmadaki 120 siparişlik geçmişte 3 960 çiftten 1 144'ü motora gitti.
-Ayrıntı: `docs/gunluk.md`.
+**Ölçüm** (gerçek motor, Release derlemesi, 4 çekirdekli bulut makinesi; `RealEngineTests`): 1000 rastgele sipariş, 30 üretilmiş
+aday kutu, k = 4. 30 000 sipariş-kutu çiftinin 12 780'i motor çağrılmadan elendi, motor 17 220 kez çağrıldı. Sıralı hesap
+616–670 ms, 4 thread ile 124–142 ms sürdü (üç ölçüm); iki durumda da plan aynı. Örnek konuşmadaki 120 siparişlik geçmişte
+3 960 çiftten 1 144'ü motora gitti. Ayrıntılar: `docs/gunluk.md`.
 
 ## Sınırlar
 
-- Bir sipariş en çok 500 birim; bir paketlemede en çok 20 kutu (motorun sınırları).
-- Planlayıcı bir siparişin içinde kutu boylarını karıştırmaz; her sipariş tek bir boya (gerekirse o boydan birkaç kutuya) gider.
-  `pack_order` ise karıştırabilir.
-- Üretilen adaylarda dara bilinmez, 0 sayılır; duvar kalınlığı bir varsayımdır.
-- Geçmiş en çok 20 000 sipariş, aday en çok 100 kutu, k en çok 20.
-- Kutu maliyeti (`UnitCost`) ve stok sınırları planlamaya girmez; ölçüt yalnız ücretlendirilen ağırlıktır.
-- Desi kuralı kullanıcı ayarıdır; gerçek bir kargo tarifesi yerine geçmez.
+- Bir siparişte en çok 500 adet ürün; bir siparişte en çok 20 kutu (motorun sınırları).
+- Planlayıcı bir siparişte farklı kutu ölçülerini birlikte kullanmaz; her sipariş tek bir kutu ölçüsüne gider (gerekirse o
+  ölçüden birkaç kutuya). `pack_order` ise farklı ölçüleri birlikte kullanabilir.
+- Üretilen aday kutuların darası bilinmez, 0 alınır; karton kalınlığı bir varsayımdır.
+- Sipariş geçmişi en çok 20 000 sipariş, aday kutu en çok 100, k en çok 20 olabilir.
+- Kutunun satın alma fiyatı (`UnitCost`) ve stok sınırları planlamaya girmez; tek ölçüt ücrete esas ağırlıktır.
+- Desi bölenini ve yuvarlamayı kullanıcı belirler; Pakt'ın hesabı bir kargo firmasının tarifesi yerine geçmez.
 
 ## Örnek konuşma
 
-Aşağıdaki çağrılar `pakt-mcp` sunucusuna stdio üzerinden gerçekten gönderildi; çıktılar sunucunun döndürdüğü JSON metnidir.
-Yer kazanmak için kısaltılan yerler `…` ile ya da parantez içinde belirtildi. Kullanıcı soruları ve kutular örnektir: K1, K2, K3
-ölçüleri ve daraları (180, 300, 450 g) uydurmadır; sipariş geçmişi `tests/Pakt.Mcp.Tests/Data/ornek-siparisler.csv`'deki
-uydurma örnek veridir (120 sipariş). Claude'un bu rakamlarla yazdığı cevap modele göre değişeceği için buraya alınmadı.
+Aşağıdaki çağrılar `pakt-mcp` sunucusuna stdio üzerinden (standart girdi/çıktı) gerçekten gönderildi; çıktılar sunucunun
+döndürdüğü JSON metnidir. Yer kazanmak için kısaltılan kısımlar `…` ya da parantez içinde belirtildi. Sorular ve kutular örnek
+olarak yazıldı: K1, K2, K3'ün ölçüleri ve daraları (180, 300, 450 g) gerçek değildir; sipariş geçmişi
+`tests/Pakt.Mcp.Tests/Data/ornek-siparisler.csv` dosyasındaki uydurma örnek veridir (120 sipariş). Claude'un bu rakamlarla
+yazdığı cevap kullanılan modele göre değiştiği için buraya alınmadı.
 
-### "40 × 30 × 25 cm, 2,5 kg bir koli kaç desi tutar?"
+### "40 × 30 × 25 cm, 2,5 kg'lık koli kaç desi tutar?"
 
 `calculate_desi`
 
@@ -187,9 +199,10 @@ uydurma örnek veridir (120 sipariş). Claude'un bu rakamlarla yazdığı cevap 
 }
 ```
 
-### "Kupa (12 × 9 × 10 cm, 350 g) iki tane, mum (8 × 8 × 10 cm, 200 g) ve kitap (24 × 17 × 3 cm, 500 g). Hangi kutuya koyayım?"
+### "İki kupa (12 × 9 × 10 cm, 350 g), bir mum (8 × 8 × 10 cm, 200 g) ve bir kitap (24 × 17 × 3 cm, 500 g) var. Hangi kutuya koyayım?"
 
-Satıcının kutuları: K1 iç 25 × 20 × 15 cm, K2 iç 35 × 25 × 20 cm, K3 iç 45 × 35 × 30 cm; dış ölçüler her yönde 1 cm büyük.
+Satıcının kutuları (iç ölçüler, en × boy × yükseklik): K1 25 × 20 × 15 cm, K2 35 × 25 × 20 cm, K3 45 × 35 × 30 cm; dış ölçüler
+her kenarda 1 cm büyük.
 
 `pack_order`
 
@@ -292,11 +305,12 @@ Satıcının kutuları: K1 iç 25 × 20 × 15 cm, K2 iç 35 × 25 × 20 cm, K3 i
 }
 ```
 
-Elle sağlama: K1 dış 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; brüt 2 × 350 + 200 + 500 + 180 (dara) = 1580 g → 2 kg.
+Elle kontrol: K1'in dış ölçüsü 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; brüt ağırlık 2 × 350 + 200 + 500 + 180 (dara)
+= 1580 g → 2 kg. Ücrete esas ağırlık 3.
 
-### "Büyük kutuya koysam farkı ne olur?"
+### "Daha büyük bir kutuya koysam ne kadar fark eder?"
 
-`compare_boxes` (satır alanları kısaltıldı)
+`compare_boxes` (satırlardaki bazı alanlar çıkarıldı)
 
 ```json
 {
@@ -353,7 +367,7 @@ Elle sağlama: K1 dış 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; 
 }
 ```
 
-### "Bu 120 siparişe bakarak hangi 3 kutu boyunu stoklamalıyım? Elimde K1, K2, K3 var."
+### "Bu 120 siparişe göre hangi 3 kutu ölçüsünü stokta tutmalıyım? Şu an K1, K2 ve K3'ü kullanıyorum."
 
 `recommend_box_set`
 
@@ -460,13 +474,13 @@ Elle sağlama: K1 dış 26 × 21 × 16 cm = 8736 cm³ / 3000 = 2,91 → 3 desi; 
 }
 ```
 
-Not: üretilen aday kutuların darası bilinmediği için 0 sayıldı, satıcının kutularında 180–450 g. Bu, karşılaştırmayı adaylar
-lehine biraz kaydırabilir (dara yalnız kg tarafını etkiler); gerçek kullanımda aday kutular darasıyla `candidateBoxes` olarak
-verilmelidir.
+Not: üretilen aday kutuların darası bilinmediği için 0 alındı; satıcının kutularında dara 180–450 g. Bu, karşılaştırmayı
+adayların lehine biraz kaydırabilir (dara yalnız kilo tarafını etkiler). Gerçek kullanımda aday kutular darasıyla birlikte
+`candidateBoxes` olarak verilmelidir.
 
-### Model kilogramı grama çevirmeyi unutursa
+### Claude kilogramı grama çevirmeyi unutursa
 
-`pack_order`, `weightG: 0.35` ile:
+`pack_order`, `weightG: 0.35` ile çağrılırsa:
 
 ```json
 {"items": [{"name": "Kupa", "lengthMm": 12, "widthMm": 9, "heightMm": 10, "weightG": 0.35}]}
