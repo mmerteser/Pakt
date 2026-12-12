@@ -6,7 +6,7 @@
 > in the browser as WebAssembly, behind an MCP server for Claude, and under property-based tests. Everything stays in
 > the browser; a share link carries the order in the URL fragment.
 
-Pakt, siparişteki ürünleri elindeki kolilere yerleştirir ve **ücrete esas ağırlığı en düşük** koliyi, gerekirse birkaç
+Pakt, siparişteki ürünleri elindeki kolilere yerleştirir ve **ücretlendirilen ağırlığı en düşük** koliyi, gerekirse birkaç
 koliyi birlikte bulur. Kargo firması kolinin desisine ve kilosuna bakar, hangisi büyükse ücreti ondan alır; Pakt her koli
 çeşidini dener, ürünlerin koliye nasıl dizileceğini üç boyutlu gösterir ve genelde kullandığın koliye göre ne kadar
 kazandırdığını söyler.
@@ -22,7 +22,7 @@ Ekran görüntüleri uygulamanın kendisinden Playwright ile alınır (`web/scri
 - **Girdi:** ürünler (ölçü, ağırlık, adet, "bu taraf yukarı"; Excel'den yapıştırılabilir), koliler (iç ve dış ölçü,
   dara, azami ağırlık; hazır ölçüler "örnek" diye etiketli), desi hesabı (bölen ve yuvarlama; varsayılan 3000, yukarı
   tam sayıya) ve genelde kullandığın koli.
-- **Sonuç:** önerilen koli ya da koliler; desi, brüt kg, ücrete esas ağırlık, doluluk oranı; her koli çeşidinin tek
+- **Sonuç:** önerilen koli ya da koliler; desi, brüt kg, ücretlendirilen ağırlık, doluluk oranı; her koli çeşidinin tek
   başına sonucu; tasarruf cümlesi; sığmayan ürünler ve nedenleri.
 - **3D:** döndür, yakınlaştır (klavyeyle de: oklar ve +/-), birimleri tek tek yerleştiren oynatma. Ürünler renk ve
   numarayla ayrılır. `prefers-reduced-motion`'da animasyon yok.
@@ -104,5 +104,5 @@ ve web; ikinci oturum MCP sunucusu. Ayrıntılı günlük: [`docs/gunluk.md`](do
   buldu. Ekran görüntüsünde defterlerin boşluklarda dik durduğu görülünce yerleşim kuralı değişti; sabit örnekte toplam
   maliyet %0,75 düştü. axe, yanlış bir ARIA rolünü ve açık temada düşük kontrastı yakaladı. Telefonda sayfanın yana
   taşması ve ara genişliklerde rakamları kesen ölçü kutuları ekranda görülüp düzeltildi. İlk arayüz metinleri
-  İngilizceden düz çevrilmiş gibi duruyordu ("ücretlendirilen ağırlık", "U × G × Y"); Mert'in geri bildirimiyle
-  satıcının ve kargocunun kullandığı Türkçeye çevrildi ("ücrete esas ağırlık", "koli", "E × B × Y").
+  İngilizceden düz çevrilmiş gibi duruyordu ("U × G × Y", "Yerleşmeyen", "Kargo kuralı"); Mert'in geri
+  bildirimiyle satıcının ve kargocunun kullandığı Türkçeye çevrildi ("E × B × Y", "Sığmayan", "Desi hesabı", "koli").

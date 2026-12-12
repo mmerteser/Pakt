@@ -4,7 +4,7 @@
 export const tr = {
   lang: 'tr',
   title: 'Pakt',
-  tagline: 'Siparişi elindeki kolilere yerleştirir, ücrete esas ağırlığı en düşük seçeneği bulur.',
+  tagline: 'Siparişi elindeki kolilere yerleştirir, ücretlendirilen ağırlığı en düşük seçeneği bulur.',
   intro:
     'Kargo firması kolinin desisine ve kilosuna bakar, hangisi büyükse ücreti ondan alır. Pakt elindeki her koli çeşidini, gerekirse birkaç koliyi birlikte dener; en düşüğünü önerir ve ürünlerin koliye nasıl dizileceğini gösterir.',
   privacy: 'Girdiğin bilgiler hiçbir yere gönderilmez, bu tarayıcıda kalır. Paylaştığın bağlantı siparişi de içinde taşır.',
@@ -95,14 +95,14 @@ export const tr = {
     heading: 'Öneri',
     noItems: 'Hesaplanacak ürün yok.',
     noBoxes: 'Hesaplama için en az bir koli gerekiyor.',
-    chargeable: 'Ücrete esas ağırlık',
+    chargeable: 'Ücretlendirilen ağırlık',
     chargeableHint: 'Her kolide desi ile kilodan büyük olanı',
     desi: 'Desi',
     kg: 'Brüt kg',
     fill: 'Doluluk oranı',
     unit: 'desi/kg',
     savings: (usual: string, before: string, after: string, diff: string, percent: string) =>
-      `Genelde kullandığın ${usual} koliyle ücrete esas ağırlık ${before} desi/kg olurdu; öneriyle ${after} desi/kg, yani ${diff} desi/kg (%${percent}) daha düşük.`,
+      `Genelde kullandığın ${usual} koliyle ücretlendirilen ağırlık ${before} desi/kg olurdu; öneriyle ${after} desi/kg, yani ${diff} desi/kg (%${percent}) daha düşük.`,
     savingsLargest: (largest: string, before: string, after: string, diff: string, percent: string) =>
       `Hepsini en büyük koliye (${largest}) koysan ${before} desi/kg olurdu; öneriyle ${after} desi/kg, yani ${diff} desi/kg (%${percent}) daha düşük.`,
     same: (usual: string) => `Genelde kullandığın ${usual} koli bu sipariş için de en iyi seçenek.`,
@@ -149,7 +149,7 @@ export const tr = {
     hint: 'Siparişin tamamı yalnız tek bir koli çeşidiyle gönderilseydi.',
     box: 'Koli çeşidi',
     count: 'Koli sayısı',
-    total: 'Ücrete esas',
+    total: 'Ücretlendirilen',
     difference: 'Öneriden farkı',
     unplaced: 'Sığmayan',
     recommended: 'öneri',
