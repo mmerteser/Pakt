@@ -165,7 +165,7 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
 - Paket NuGet yayınına hazırlandı: sürüm 1.0.0, etiketler, proje ve depo adresleri; `.mcp/server.json`'daki sürüm ve paket adı
   aynı. İkisinin birbirinden ayrılmadığını yeni bir test denetliyor. Lisans alanı Mert'in kararını bekliyor.
 - Lisans MIT (Mert'in kararı): repo kökünde `LICENSE`, pakette `PackageLicenseExpression`. Yayın için `.github/workflows/nuget.yml`:
-  `mcp-v*` etiketiyle ya da elle tetiklenir; `NUGET_API_KEY` sırrı yoksa ve etiketteki sürüm proje dosyasıyla uyuşmazsa açık bir
+  `mcp-v*` etiketiyle ya da elle tetiklenir; `NUGET_API_KEY` sırrı yoksa ya da etiketteki sürüm proje dosyasıyla uyuşmazsa açık bir
   hatayla durur (iki durum da yerelde betikle denendi), sonra testler, paket ve `dotnet nuget push --skip-duplicate`. Kurulum
   belgeleri NuGet adıyla (`dnx Pakt.Mcp`, `dotnet tool install -g Pakt.Mcp`) yazıldı; `dnx` ve `dotnet tool` .NET 10 SDK ile gelir.
 - Testler: motor 47, planlayıcı 41, MCP 43; hepsi geçti.
