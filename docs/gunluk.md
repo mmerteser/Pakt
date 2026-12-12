@@ -54,6 +54,25 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   şemada `UpToWhole` göründü (dönüştürücü listenin başına alındı); bir testte sipariş sırası yanlış beklenmişti; bir test yorumunda
   kutu sayısı hesabı yanlıştı. Hepsi ilk test koşusunda yakalandı.
 
+## 2026-12-12 · Pakt MCP · motorla birleşme
+
+- Dal, motorun PR'ının (#1) son commit'i `02e6a5b` üzerine rebase edildi; sunucudaki yer tutucu yerine motorun `Packer`'ı geldi.
+  Ortak dosyalarda (`docs/gunluk.md`) iki tarafın bölümü de korundu.
+- Orkestratörün önerisiyle planlayıcı motoru daha az çağırıyor: bir birimin hiçbir yönde giremediği ya da tek başına ağırlık
+  sınırını aştığı çiftler motorsuz elenir, aynı içerikli siparişler bir kez paketlenir, paralellik isteğe bağlıdır (`IPacker`
+  thread-safe olmayı vaat etmez; sunucu, motorun `Packer`'ı thread-safe olduğu için işlemci sayısını kullanır).
+- **Ölçüm** (gerçek motor, Release, 4 çekirdek, JIT için küçük bir ısınma koşusundan sonra; üç ayrı süreç): 1000 sipariş ×
+  30 aday, k = 4. 30 000 çiftin 12 780'i elendi, 17 220 çağrı kaldı. Seri 690, 753, 745 ms; 4 iş parçacığıyla 170, 174, 153 ms.
+  Plan iki ayarda aynı (toplam 14 575). Önceki ölçümle (353–382 ms) fark: o rakamlar aynı süreçte tam bir 1000'lik koşudan
+  sonraki ikinci ve üçüncü koşulardı; bu ölçümde ısınma yalnız 50 sipariş, JIT henüz tam optimize kodu üretmemiş olabilir.
+- Örnek konuşma (`docs/mcp.md`) sunucuya stdio üzerinden gerçekten gönderilen çağrılarla yazıldı. 120 siparişlik uydurma
+  örnek geçmişte 3 960 çiftten 1 144'ü motora gitti; planlama 64 ms sürdü.
+- `dotnet pack` çıktısı artık 1 499 960 bayt (motor dahil).
+- Kalem ve kutu kimlikleri, verilmemişse benzersiz adlardan türetiliyor; sonuçlarda `item-1` yerine `Kupa` görünüyor.
+- **Testler**: motor 38, planlayıcı 41 (4'ü gerçek motorla), MCP 41 (10'u sunucuyu ayrı süreç olarak başlatır).
+- **Düzeltme gereken yer**: çağrı sayısını sayan bir test, ön eleme gelince 20'den 14'e düştü; beklenti elle yeniden sayıldı
+  ve yorumu yazıldı.
+
 ## 2026-12-12 · Pakt · 2. kilometre taşı: WebAssembly köprüsü
 
 - `Pakt.Engine.Json`: System.Text.Json kaynak üreteciyle `EngineJson` (camelCase, enum'lar metin, `volumeMm3` yazılmaz)
