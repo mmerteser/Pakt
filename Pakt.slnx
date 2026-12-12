@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Pakt.Engine.Tests/Pakt.Engine.Tests.csproj" />
+    <Project Path="tests/Pakt.Planning.Tests/Pakt.Planning.Tests.csproj" />
   </Folder>
 </Solution>
