@@ -62,9 +62,15 @@ claude mcp add pakt -- dnx Pakt.Mcp --add-source /tam/yol/Pakt/artifacts --yes
 ### Yayın
 
 Paket NuGet'e `.github/workflows/nuget.yml` ile gönderilir: `mcp-v1.0.0` gibi bir etiket push edildiğinde (ya da Actions
-sekmesinden elle) testler çalışır, etiketteki sürümün proje dosyasındakiyle aynı olduğu denetlenir, paket derlenip NuGet'e
-gönderilir. API anahtarı `NUGET_API_KEY` adlı repo sırrında durur; sır yoksa iş açık bir hatayla durur. Sürüm yükseltirken
-`Pakt.Mcp.csproj` ve `.mcp/server.json` birlikte değişir (bir test ikisinin aynı olduğunu denetler).
+sekmesinden elle) etiketteki sürümün proje dosyasındakiyle aynı olduğu denetlenir, testler çalışır, paket derlenip NuGet'e
+gönderilir.
+
+Yayın yöntemi Trusted Publishing'dir (nuget.org policy: repo mmerteser/Pakt, workflow nuget.yml). Repoda uzun ömürlü bir API
+anahtarı saklanmaz: `NuGet/login` adımı, iş akışının GitHub'dan aldığı kimlik belirtecini (OIDC) nuget.org'a gösterir ve
+karşılığında yalnız o çalıştırma için geçerli, kısa ömürlü bir anahtar alır. Bunun için nuget.org'da `merteser` hesabında bu
+repo ve iş akışı adıyla bir Trusted Publishing politikası tanımlı olmalıdır.
+
+Sürüm yükseltirken `Pakt.Mcp.csproj` ve `.mcp/server.json` birlikte değişir (bir test ikisinin aynı olduğunu denetler).
 
 ## Araçlar
 

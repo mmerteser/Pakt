@@ -165,8 +165,8 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
 - Paket NuGet yayınına hazırlandı: sürüm 1.0.0, etiketler, proje ve depo adresleri; `.mcp/server.json`'daki sürüm ve paket adı
   aynı. İkisinin birbirinden ayrılmadığını yeni bir test denetliyor. Lisans alanı Mert'in kararını bekliyor.
 - Lisans MIT (Mert'in kararı): repo kökünde `LICENSE`, pakette `PackageLicenseExpression`. Yayın için `.github/workflows/nuget.yml`:
-  `mcp-v*` etiketiyle ya da elle tetiklenir; `NUGET_API_KEY` sırrı yoksa ya da etiketteki sürüm proje dosyasıyla uyuşmazsa açık bir
-  hatayla durur (iki durum da yerelde betikle denendi), sonra testler, paket ve `dotnet nuget push --skip-duplicate`. Kurulum
+  `mcp-v*` etiketiyle ya da elle tetiklenir; etiketteki sürüm proje dosyasıyla uyuşmazsa açık bir hatayla durur (yerelde betikle
+  denendi), sonra testler, paket ve `dotnet nuget push --skip-duplicate`. Kurulum
   belgeleri NuGet adıyla (`dnx Pakt.Mcp`, `dotnet tool install -g Pakt.Mcp`) yazıldı; `dnx` ve `dotnet tool` .NET 10 SDK ile gelir.
 - Testler: motor 47, planlayıcı 41, MCP 43; hepsi geçti.
 
@@ -177,3 +177,12 @@ Her kilometre taşında: tarih, oturum, ne yapıldı, ölçülen rakamlar, yapay
   Angular derler, `.br` ve `.gz` kopyalarını atar (Pages kendisi sıkıştırır, onları sunmaz), Pages'e yükler. Aynı anda
   tek yayın.
 - E2E'nin alt yolu artık `PAKT_BASE` ile seçiliyor. `/Pakt/` ve `/lab/pakt/` derlemelerinin ikisinde de 27 koşu yeşil.
+
+## 2026-12-12 · Pakt MCP · Trusted Publishing
+
+- Mert'in itirazıyla yayın yöntemi değişti: nuget.org uzun ömürlü API anahtarlarını önermiyor, GitHub Actions için Trusted
+  Publishing öneriyor. Yayın artık Trusted Publishing ile yapılıyor (nuget.org policy: repo mmerteser/Pakt, workflow nuget.yml).
+- `.github/workflows/nuget.yml`: `permissions: id-token: write, contents: read`; paketten sonra `NuGet/login@v1`
+  (`user: merteser`) iş akışının OIDC belirteciyle kısa ömürlü bir anahtar alır, `dotnet nuget push` onu kullanır. Repo sırrı ve
+  onu denetleyen adım kaldırıldı. Etiket ile sürüm denetimi, testler ve `mcp-v*` / elle tetikleme olduğu gibi kaldı.
+- İş akışı yalnız etiketle ya da elle çalıştığı için GitHub'da henüz koşmadı; ilk yayında doğrulanacak.
